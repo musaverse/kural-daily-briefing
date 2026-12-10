@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Daily Briefing</title>
+<meta name="claude:search" content="An immersive, audio-first redesign of KURAL, a Tamil Nadu voice-news app. You open onto a cinematic full-screen 'daily briefing' that plays short spoken bulletins and flows story to story, with a living background that shifts colour by news category. Swipe or use arrow keys to move between stories, tap the glowing ring to play or pause, and switch between Tamil and English. Resembles a calm news-radio player crossed with an editorial magazine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Tamil:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ----- Direction: one committed dark, cinematic world; a living accent set per news category; editorial serif headlines over an audio-first player. ----- */
+:root{
+  color-scheme: dark;
+  --ink:#08080b;
+  --ink-2:#0e0e13;
+  --card:#15151e;
+  --card-2:#1c1c27;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.16);
+  --fg:#f4f2ee;
+  --fg-dim:#bcb8c6;
+  --fg-mut:#827f91;
+  --gold:#f3c969;
+  --accent:#f0b454;            /* overridden per category at runtime */
+  --accent-ink:#1a1405;
+  --radius:22px;
+  --font-ui:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+  --font-en:"Fraunces","Hoefler Text",Georgia,serif;
+  --font-ta:"Noto Serif Tamil","Latha",serif;
+  --font-ta-body:"Noto Sans Tamil","Latha",sans-serif;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui);
+  background:var(--ink);
+  color:var(--fg);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* ---------- Stage & living background ---------- */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;isolation:isolate;
+  transition:--accent .8s ease}
+.bg{position:absolute;inset:0;z-index:-2;background:var(--ink);overflow:hidden}
+.bg .mesh{position:absolute;inset:-30%;
+  background:
+    radial-gradient(42% 42% at 24% 28%, color-mix(in oklab,var(--accent) 60%,transparent), transparent 70%),
+    radial-gradient(38% 38% at 80% 22%, color-mix(in oklab,var(--accent) 34%,transparent), transparent 70%),
+    radial-gradient(55% 55% at 68% 86%, color-mix(in oklab,var(--accent) 46%,transparent), transparent 72%);
+  filter:blur(40px) saturate(118%);opacity:.5;
+  animation:drift 26s ease-in-out infinite alternate;
+  transition:background .8s ease, opacity .8s ease}
+.bg .veil{position:absolute;inset:0;
+  background:linear-gradient(180deg, rgba(8,8,11,.30) 0%, rgba(8,8,11,.62) 46%, rgba(8,8,11,.92) 100%)}
+.bg .grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1.05)}100%{transform:translate3d(2%,-3%,0) rotate(8deg) scale(1.2)}}
+
+/* ---------- Top rail ---------- */
+.top{display:flex;flex-direction:column;gap:12px;padding:calc(12px + var(--safe-t)) 20px 6px}
+.segs{display:flex;gap:5px}
+.seg{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--gold);border-radius:3px}
+.seg.done i{width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:13px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 var(--gold);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--gold) 70%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.brand small{color:var(--fg-mut);font-weight:500;letter-spacing:.02em;text-transform:none}
+.top-right{display:flex;align-items:center;gap:8px}
+.lang{display:flex;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{min-width:40px;height:34px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:600;color:var(--fg-mut)}
+.lang button.on{background:var(--fg);color:var(--ink)}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--fg-dim);
+  border:1px solid transparent;transition:background .2s,color .2s}
+.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--fg)}
+.icon-btn svg{width:20px;height:20px}
+
+/* ---------- Content ---------- */
+.stage{flex:1;position:relative;display:flex;min-height:0}
+.story{flex:1;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 20px 8px;min-width:0}
+.story .inner{max-width:680px}
+.kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent)}
+.chip .spark{width:7px;height:7px;border-radius:50%;background:var(--accent-ink);opacity:.5}
+.src{font-size:13.5px;color:var(--fg-dim);font-weight:500}
+.src b{color:var(--fg);font-weight:600}
+.src .dotsep{opacity:.4;margin:0 7px}
+.headline{font-family:var(--font-ta);font-weight:700;line-height:1.14;letter-spacing:-.01em;
+  font-size:clamp(28px,6.4vw,50px);text-wrap:balance;margin-bottom:14px;
+  text-shadow:0 2px 30px rgba(0,0,0,.4)}
+#app[data-lang="en"] .headline{font-family:var(--font-en);line-height:1.08;font-weight:600;letter-spacing:-.02em}
+.summary{font-family:var(--font-ta-body);font-size:clamp(15px,2.4vw,18px);line-height:1.55;
+  color:var(--fg-dim);max-width:60ch;margin-bottom:26px}
+#app[data-lang="en"] .summary{font-family:var(--font-ui)}
+.story.enter .headline,.story.enter .summary,.story.enter .kicker{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.story.enter .summary{animation-delay:.04s}
+.story.enter .headline{animation-delay:.02s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Transport ---------- */
+.transport{display:flex;align-items:center;gap:20px}
+.skip{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--fg-dim);
+  border:1px solid var(--line);background:rgba(255,255,255,.04);transition:.2s}
+.skip:hover{color:var(--fg);border-color:var(--line-2);background:rgba(255,255,255,.09)}
+.skip svg{width:22px;height:22px}
+.play-wrap{position:relative;width:84px;height:84px;flex:none}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.5}
+.ring .track{stroke:rgba(255,255,255,.14)}
+.ring .prog{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.play{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center;
+  background:var(--fg);color:var(--ink);box-shadow:0 10px 40px color-mix(in oklab,var(--accent) 45%,transparent);
+  transition:transform .15s}
+.play:hover{transform:scale(1.04)}
+.play:active{transform:scale(.96)}
+.play svg{width:30px;height:30px;margin-left:2px}
+.play.playing svg{margin-left:0}
+.play.playing::after{content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:2px solid color-mix(in oklab,var(--gold) 60%,transparent);animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.meta-play{display:flex;flex-direction:column;gap:9px;flex:1;min-width:0}
+.wave{display:flex;align-items:center;gap:3px;height:30px}
+.wave span{flex:1;max-width:5px;height:20%;border-radius:3px;background:color-mix(in oklab,var(--accent) 70%,#fff 10%);opacity:.55}
+#app.playing .wave span{animation:bounce 1s ease-in-out infinite}
+.time{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--fg-mut);
+  font-variant-numeric:tabular-nums;font-weight:500}
+.time .live{color:var(--gold);font-weight:600;display:none;align-items:center;gap:6px}
+#app.playing .time .live{display:inline-flex}
+.time .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.6s infinite}
+@keyframes bounce{0%,100%{height:18%}50%{height:95%}}
+
+/* ---------- Right action rail ---------- */
+.rail{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:0 14px 14px 4px}
+.act{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--fg);
+  background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.18s;position:relative}
+.act:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.act svg{width:22px;height:22px}
+.act .lab{position:absolute;right:58px;white-space:nowrap;font-size:12px;font-weight:600;
+  background:var(--card-2);border:1px solid var(--line);padding:5px 9px;border-radius:8px;
+  opacity:0;pointer-events:none;transform:translateX(6px);transition:.18s}
+.act:hover .lab{opacity:1;transform:none}
+.act.on{color:var(--accent-ink);background:var(--accent);border-color:transparent}
+.act.on.heart{color:#fff;background:#f2617a}
+
+/* ---------- Bottom bar ---------- */
+.bottom{padding:10px 20px calc(16px + var(--safe-b));display:flex;align-items:center;gap:14px;
+  border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,rgba(8,8,11,.5))}
+.upnext{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;border-radius:14px;
+  padding:8px;margin:-8px;transition:background .2s}
+.upnext:hover{background:rgba(255,255,255,.05)}
+.upnext .n{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-mut);font-weight:700}
+.upnext .t{display:block;font-family:var(--font-ta-body);font-size:13.5px;color:var(--fg-dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+#app[data-lang="en"] .upnext .t{font-family:var(--font-ui)}
+.upnext .av{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:color-mix(in oklab,var(--accent) 24%,var(--card));color:var(--accent);border:1px solid var(--line)}
+.upnext .av svg{width:18px;height:18px}
+.queuebtn{display:flex;align-items:center;gap:9px;height:46px;padding:0 16px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--fg);transition:.2s}
+.queuebtn:hover{background:rgba(255,255,255,.11)}
+.queuebtn b{color:var(--gold);font-variant-numeric:tabular-nums}
+.queuebtn svg{width:17px;height:17px;color:var(--fg-dim)}
+
+/* ---------- Coach hint ---------- */
+.hint{position:absolute;left:50%;top:auto;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);z-index:6;
+  display:flex;align-items:center;gap:10px;background:rgba(20,20,28,.82);backdrop-filter:blur(10px);
+  border:1px solid var(--line-2);border-radius:999px;padding:9px 10px 9px 16px;font-size:13px;color:var(--fg-dim);
+  box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.hint b{color:var(--fg);font-weight:600}
+.hint button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--fg-mut)}
+.hint button:hover{background:rgba(255,255,255,.1);color:var(--fg)}
+.hint.hide{display:none}
+
+/* ---------- Sheets / overlays ---------- */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(5,5,8,.55);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .28s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--ink-2);
+  border-top:1px solid var(--line-2);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + var(--safe-b));
+  transform:translateY(102%);transition:transform .34s cubic-bezier(.2,.8,.2,1);max-height:82%;overflow:auto}
+.sheet.show{transform:none}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--line-2);margin:4px auto 16px}
+.sheet h3{font-family:var(--font-en);font-weight:600;font-size:21px;margin-bottom:4px}
+.sheet .sub{color:var(--fg-mut);font-size:13px;margin-bottom:18px}
+.topics{display:flex;flex-wrap:wrap;gap:10px}
+.topic{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.04);font-weight:600;font-size:14px;color:var(--fg-dim);transition:.18s}
+.topic:hover{background:rgba(255,255,255,.09);color:var(--fg)}
+.topic .sw{width:10px;height:10px;border-radius:50%}
+.topic.on{color:var(--fg);background:rgba(255,255,255,.1);border-color:var(--line-2)}
+.topic .ct{color:var(--fg-mut);font-size:12.5px;font-weight:600}
+.saved-list{display:flex;flex-direction:column;gap:4px}
+.saved-row{display:flex;align-items:center;gap:13px;padding:12px 10px;border-radius:14px;text-align:left;width:100%;transition:background .18s}
+.saved-row:hover{background:rgba(255,255,255,.05)}
+.saved-row .av{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:700;font-size:11px}
+.saved-row .t{flex:1;min-width:0}
+.saved-row .t .h{font-family:var(--font-ta-body);font-size:14.5px;color:var(--fg);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app[data-lang="en"] .saved-row .t .h{font-family:var(--font-ui)}
+.saved-row .t .m{font-size:12px;color:var(--fg-mut);margin-top:3px}
+.saved-row .rm{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--fg-mut)}
+.saved-row .rm:hover{background:rgba(255,255,255,.08);color:var(--fg)}
+.empty{text-align:center;color:var(--fg-mut);font-size:14px;padding:30px 0 10px}
+
+/* ---------- Read overlay ---------- */
+.reader{position:fixed;inset:0;z-index:30;background:var(--ink);overflow:auto;
+  transform:translateY(16px);opacity:0;pointer-events:none;transition:.3s}
+.reader.show{transform:none;opacity:1;pointer-events:auto}
+.reader .rhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(12px + var(--safe-t)) 20px 12px;background:linear-gradient(180deg,var(--ink),rgba(8,8,11,.7));backdrop-filter:blur(6px)}
+.reader .body{max-width:680px;margin:0 auto;padding:10px 24px 60px}
+.reader .cover{height:200px;border-radius:var(--radius);margin:4px 0 26px;position:relative;overflow:hidden;
+  border:1px solid var(--line);display:grid;place-items:center}
+.reader .cover svg{width:78px;height:78px;opacity:.85}
+.reader .body h1{font-family:var(--font-ta);font-weight:700;line-height:1.16;font-size:clamp(26px,5vw,40px);margin:10px 0 16px}
+#app[data-lang="en"] .reader .body h1{font-family:var(--font-en);font-weight:600;line-height:1.1}
+.reader .body .lead{font-family:var(--font-ta-body);font-size:18px;line-height:1.7;color:var(--fg-dim);margin-bottom:16px}
+.reader .body p{font-family:var(--font-ta-body);font-size:16px;line-height:1.8;color:var(--fg-dim);margin-bottom:16px}
+#app[data-lang="en"] .reader .body .lead,#app[data-lang="en"] .reader .body p{font-family:var(--font-ui)}
+.reader .byline{display:flex;align-items:center;gap:10px;color:var(--fg-mut);font-size:13.5px;margin-bottom:8px}
+.reader .open{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;
+  background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;margin-top:8px}
+.reader .open svg{width:17px;height:17px}
+
+@media (max-width:420px){
+  .rail{padding-bottom:10px}
+  .act{width:48px;height:48px}
+  .transport{gap:14px}
+  .play-wrap{width:74px;height:74px}
+}
+@media (prefers-reduced-motion: reduce){
+  .bg .mesh{animation:none}
+  #app.playing .wave span{animation:none;height:50%}
+  .story.enter .headline,.story.enter .summary,.story.enter .kicker{animation:none}
+  .brand .dot,.play.playing::after,.time .live::before{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app" data-lang="ta">
+  <div class="bg"><div class="mesh"></div><div class="veil"></div><div class="grain"></div></div>
+
+  <div class="top">
+    <div class="segs" id="segs"></div>
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span>KURAL<small id="dateLabel"></small></div>
+      <div class="top-right">
+        <div class="lang" role="group" aria-label="Language">
+          <button id="langTa" class="on" aria-pressed="true">த</button>
+          <button id="langEn" aria-pressed="false">A</button>
+        </div>
+        <button class="icon-btn" id="savedBtn" aria-label="Saved stories" title="Saved">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <main class="story" id="story" aria-live="polite">
+      <div class="inner">
+        <div class="kicker">
+          <span class="chip" id="chip"><span class="spark"></span><span id="chipText"></span></span>
+          <span class="src" id="src"></span>
+        </div>
+        <h1 class="headline" id="headline"></h1>
+        <p class="summary" id="summary"></p>
+        <div class="transport">
+          <button class="skip" id="prevBtn" aria-label="Previous story">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14H5V5h2Zm12 0v14l-10-7 10-7Z"/></svg>
+          </button>
+          <div class="play-wrap">
+            <svg class="ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="prog" id="ring" cx="50" cy="50" r="46"/></svg>
+            <button class="play" id="playBtn" aria-label="Play briefing">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg>
+            </button>
+          </div>
+          <div class="meta-play">
+            <div class="wave" id="wave" aria-hidden="true"></div>
+            <div class="time">
+              <span class="live">Now playing</span>
+              <span id="timeNow">0:00</span>
+              <span id="timeDur">0:30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <aside class="rail" aria-label="Story actions">
+      <button class="act heart" id="likeBtn"><span class="lab">Like</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.35-9.5-8.5C.9 8.5 2.2 5.5 5.2 5.5c1.8 0 3 1 3.8 2.3C9.8 6.5 11 5.5 12.8 5.5c3 0 4.3 3 2.7 6C13 15.65 12 20 12 20Z" transform="translate(-0.3)"/></svg>
+      </button>
+      <button class="act" id="saveBtn"><span class="lab">Save</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg>
+      </button>
+      <button class="act" id="shareBtn"><span class="lab">Share</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.7 7-4.2m0 11-7-4.2"/></svg>
+      </button>
+      <button class="act" id="readBtn"><span class="lab">Read full</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M8 9h6M8 13h6"/></svg>
+      </button>
+    </aside>
+  </div>
+
+  <div class="bottom">
+    <button class="upnext" id="upnextBtn" aria-label="Skip to next story">
+      <span class="av"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg></span>
+      <span style="min-width:0">
+        <span class="n" id="upLabel">Up next</span>
+        <span class="t" id="upTitle"></span>
+      </span>
+    </button>
+    <button class="queuebtn" id="topicsBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span><b id="qPos">1</b> / <span id="qTotal">12</span> · <span id="qLeft">6 min</span></span>
+    </button>
+  </div>
+
+  <div class="hint" id="hint">
+    <span>Tap <b>▶</b> to start your briefing · swipe for the next story</span>
+    <button id="hintClose" aria-label="Dismiss">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Topics sheet -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="topicSheet" role="dialog" aria-label="Browse topics">
+  <div class="grab"></div>
+  <h3 id="tTitle">Shape your briefing</h3>
+  <p class="sub" id="tSub">Pick a topic to focus today's stories, or keep them all.</p>
+  <div class="topics" id="topicList"></div>
+</div>
+
+<!-- Saved sheet -->
+<div class="sheet" id="savedSheet" role="dialog" aria-label="Saved stories">
+  <div class="grab"></div>
+  <h3 id="sTitle">Saved to listen later</h3>
+  <p class="sub" id="sSub">Your bookmarked briefings live here.</p>
+  <div class="saved-list" id="savedList"></div>
+</div>
+
+<!-- Reader -->
+<div class="reader" id="reader" role="dialog" aria-label="Full article">
+  <div class="rhead">
+    <div class="brand"><span class="dot"></span>KURAL</div>
+    <button class="icon-btn" id="readClose" aria-label="Close reader">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="body">
+    <div class="cover" id="rCover"></div>
+    <span class="chip" id="rChip" style="margin-bottom:14px"><span class="spark"></span><span id="rChipText"></span></span>
+    <h1 id="rHead"></h1>
+    <div class="byline" id="rByline"></div>
+    <p class="lead" id="rLead"></p>
+    <p id="rBody1"></p>
+    <a class="open" id="rOpen" href="https://voiceoftamilagam.vercel.app/" target="_blank" rel="noopener">
+      <span id="rOpenLabel">Open the source report</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+/* ---------------- Category system ---------------- */
+const CATS = {
+  politics:   {accent:"#8c8df2", ink:"#0b0b22", ta:"அரசியல்",   en:"Politics"},
+  government: {accent:"#45b6dc", ink:"#04161d", ta:"ஆட்சி",      en:"Government"},
+  crime:      {accent:"#f2617a", ink:"#230208", ta:"குற்றம்",    en:"Crime"},
+  weather:    {accent:"#39d0c4", ink:"#042220", ta:"வானிலை",     en:"Weather"},
+  education:  {accent:"#f0b454", ink:"#1f1402", ta:"கல்வி",      en:"Education"},
+  transport:  {accent:"#b48cf0", ink:"#140722", ta:"போக்குவரத்து",en:"Transport"},
+  local:      {accent:"#54d19a", ink:"#032016", ta:"உள்ளூர்",    en:"Local"},
+};
+const CAT_ICON = {
+  politics:'<path d="M12 3 4 7v2h16V7l-8-4ZM6 11v6M10 11v6M14 11v6M18 11v6M4 19h16"/>',
+  government:'<path d="M12 3 3 8h18L12 3ZM5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+  crime:'<path d="M12 3v18M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/>',
+  weather:'<path d="M7 16a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3.5 3.5 0 0 1-.5 7H7Z"/>',
+  education:'<path d="M3 8l9-4 9 4-9 4-9-4Zm4 3v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4"/>',
+  transport:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 21l1-3M16 21l-1-3"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/>',
+  local:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/>',
+};
+
+/* ---------------- Today's briefing ---------------- */
+const STORIES = [
+ {cat:"education", src:"Indian Express Tamil", time:{ta:"2 மணி நேரம் முன்",en:"2h ago"}, dur:30,
+  h:{ta:"158 பி.எட். கல்லூரிகளில் 24-க்கு மட்டுமே அனுமதி; விவரங்களை வெளியிட அறப்போர் இயக்கம் கோரிக்கை",
+     en:"Only 24 of 158 B.Ed colleges cleared; campaigners demand the inspection details be made public"},
+  s:{ta:"தமிழ்நாட்டில் 134 தனியார் பி.எட். கல்லூரிகளுக்கு 2026–2027 கல்வியாண்டில் மாணவர் சேர்க்கைக்கு அனுமதி மறுக்கப்பட்டது.",
+     en:"134 private B.Ed colleges were denied student admission for the 2026–2027 year over inspection failings."},
+  b:{ta:"ஆய்வின்போது கண்டறியப்பட்ட குறைபாடுகள் மற்றும் விதிமீறல்கள் குறித்த முழு விவரங்களைப் பல்கலைக்கழகமும் அரசும் வெளியிட வேண்டும் என அறப்போர் இயக்கம் கோரிக்கை விடுத்துள்ளது.",
+     en:"Arappor Iyakkam has asked the university and the state to publish the full findings on the shortcomings and rule violations identified during the inspection."}},
+ {cat:"weather", src:"News7 Tamil", time:{ta:"1 மணி நேரம் முன்",en:"1h ago"}, dur:30,
+  h:{ta:"'காணி' புயல் கடலில் வலுப்பெறுகிறது; தமிழக கடலோரத்தில் எச்சரிக்கை",
+     en:"Cyclone Kaani intensifies over the sea; coastal Tamil Nadu on alert"},
+  s:{ta:"கடலோர மாவட்டங்களில் கனமழைக்கு வாய்ப்பு; மீனவர்கள் கடலுக்குச் செல்ல வேண்டாம் என அறிவுறுத்தல்.",
+     en:"Heavy rain is likely across coastal districts; fishermen are advised not to venture out to sea."},
+  b:{ta:"வானிலை மையத்தின் அறிவிப்பின்படி அடுத்த 48 மணி நேரத்தில் புயல் மேலும் வலுப்பெறும்; மக்கள் அவசியமின்றி வெளியே செல்ல வேண்டாம் என நிர்வாகம் கேட்டுக்கொண்டுள்ளது.",
+     en:"The weather office says the system will strengthen over the next 48 hours; the administration has asked people to avoid non-essential travel."}},
+ {cat:"government", src:"Maalai Malar", time:{ta:"3 மணி நேரம் முன்",en:"3h ago"}, dur:30,
+  h:{ta:"சூரிய மின் உற்பத்தி திட்டம்: தமிழக அரசின் புதிய நடைமுறைகள் — அமைச்சர் நிர்மல் குமார் அறிவிப்பு",
+     en:"Solar power scheme: Tamil Nadu's new rules — Minister Nirmal Kumar announces"},
+  s:{ta:"ஒவ்வொரு மெகாவாட் மின் உற்பத்தித் திறனுக்கும் குறைந்தபட்சம் ரூ.1.5 கோடி நிதி வைத்திருக்க வேண்டும் என விதி.",
+     en:"Developers must hold at least ₹1.5 crore in funds for every megawatt of generation capacity they plan."},
+  b:{ta:"சூரிய மின் உற்பத்தியை அதிகரிக்கவும், உற்பத்தியாகும் மின்சாரத்தை மின் தொகுப்புடன் இணைக்கவும் தேவையான கட்டமைப்பை உறுதி செய்யவே புதிய நடைமுறைகள் கொண்டுவரப்பட்டதாக அமைச்சர் தெரிவித்தார்.",
+     en:"The minister said the norms are meant to boost solar output and to ensure the transmission capacity needed to feed that power into the grid."}},
+ {cat:"crime", src:"Polimer News", time:{ta:"6 மணி நேரம் முன்",en:"6h ago"}, dur:30,
+  h:{ta:"கோவை சூலூர் சிறுமி கொலை வழக்கு: முதன்மை குற்றவாளிக்கு தூக்கு தண்டனை",
+     en:"Coimbatore Sulur girl murder: POCSO court awards death sentence to the prime accused"},
+  s:{ta:"அரிதிலும் அரிதான வழக்கு எனக் குறிப்பிட்டு போக்சோ நீதிமன்றம் முதன்மைக் குற்றவாளிக்கு மரண தண்டனை விதித்தது.",
+     en:"Calling it a rarest-of-rare case, the POCSO court sentenced the prime accused to death."},
+  b:{ta:"நிர்பயா, முஸ்கான்–ரித்திக் உள்ளிட்ட வழக்குகளை மேற்கோள் காட்டி வாதங்கள் நடந்தன; விரிவான தீர்ப்பில் நீதிமன்றம் தண்டனையை உறுதி செய்தது.",
+     en:"Arguments cited earlier landmark cases; in a detailed order the court confirmed the sentence."}},
+ {cat:"politics", src:"News7 Tamil", time:{ta:"2 மணி நேரம் முன்",en:"2h ago"}, dur:30,
+  h:{ta:"தொகுதி மறுவரையறை: திமுகவின் நிலைப்பாட்டை விளக்கி மு.க.ஸ்டாலின் கடிதம்",
+     en:"Delimitation: Chief Minister Stalin writes a letter setting out the DMK's position"},
+  s:{ta:"தொகுதி மறுவரையறை தொடர்பான கட்சியின் நிலைப்பாட்டை விளக்கி முதல்வர் கடிதம் எழுதியுள்ளார்.",
+     en:"The Chief Minister has written explaining the party's stand on constituency delimitation."},
+  b:{ta:"மக்கள்தொகை அடிப்படையிலான மறுவரையறை தென்மாநிலங்களுக்குப் பாதகமாக அமையக் கூடாது என்பதை கடிதத்தில் வலியுறுத்தியுள்ளார்.",
+     en:"The letter stresses that a population-based redraw must not disadvantage the southern states."}},
+ {cat:"local", src:"Maalai Malar", time:{ta:"4 மணி நேரம் முன்",en:"4h ago"}, dur:28,
+  h:{ta:"திருப்பூரில் சிலிண்டர் தீ விபத்தில் குடிசை, பைக் எரிந்து நாசம்",
+     en:"Cylinder fire in Tiruppur destroys a hut and a parked bike"},
+  s:{ta:"தீ விபத்தில் குடிசை முழுவதும் எரிந்து சாம்பலானது; உள்ளே நிறுத்தி வைக்கப்பட்டிருந்த இருசக்கர வாகனமும் தீக்கிரையானது.",
+     en:"The hut was burned to ash and a two-wheeler parked inside was gutted in the blaze."},
+  b:{ta:"சமையல் எரிவாயு சிலிண்டரில் ஏற்பட்ட கசிவே தீ விபத்துக்குக் காரணம் எனத் தீயணைப்புத் துறை கூறியது; உயிரிழப்பு எதுவும் இல்லை.",
+     en:"Fire officials said a leak in a cooking-gas cylinder caused the blaze; there were no casualties."}},
+ {cat:"government", src:"Dinakaran", time:{ta:"4 மணி நேரம் முன்",en:"4h ago"}, dur:30,
+  h:{ta:"ரயில்வேயில் ஐடிஐ முடித்தவர்களுக்கு அப்ரண்டிஸ் பயிற்சி: 4,651 காலியிடங்கள்",
+     en:"Railway apprenticeships for ITI graduates: 4,651 vacancies"},
+  s:{ta:"ஐடிஐ தேர்ச்சி பெற்றவர்களுக்கு ரயில்வே அப்ரண்டிஸ் பயிற்சிக்கு 4,651 காலியிடங்கள் அறிவிக்கப்பட்டுள்ளன.",
+     en:"The railways have announced 4,651 apprenticeship vacancies for ITI-qualified candidates."},
+  b:{ta:"ஆன்லைனில் விண்ணப்பிக்கலாம்; தேர்வு முறை, வயது வரம்பு உள்ளிட்ட விவரங்கள் அறிவிப்பில் வெளியிடப்பட்டுள்ளன.",
+     en:"Applications are online; the notice lists the selection process, age limits and other details."}},
+ {cat:"government", src:"Dinamalar", time:{ta:"5 மணி நேரம் முன்",en:"5h ago"}, dur:30,
+  h:{ta:"சென்னையில் தீவிர கொசு ஒழிப்பு முகாம் — அமைச்சர் அருண்ராஜ் தொடங்கி வைத்தார்",
+     en:"Minister Arunraj launches an intensive mosquito-control drive in Chennai"},
+  s:{ta:"காய்ச்சல் பரவலைத் தடுக்க நகரம் முழுவதும் கொசு ஒழிப்பு நடவடிக்கைகள் தீவிரப்படுத்தப்பட்டுள்ளன.",
+     en:"City-wide mosquito-control measures have been stepped up to curb the spread of fever."},
+  b:{ta:"தேங்கி நிற்கும் நீரை அகற்றவும், வீடுகளில் முன்னெச்சரிக்கை நடவடிக்கைகளை மேற்கொள்ளவும் பொதுமக்களுக்கு அறிவுறுத்தல் விடுக்கப்பட்டது.",
+     en:"Residents were urged to clear stagnant water and take preventive steps at home."}},
+ {cat:"politics", src:"Vikatan", time:{ta:"3 மணி நேரம் முன்",en:"3h ago"}, dur:30,
+  h:{ta:"ஆளூர் ஷாநவாஸ் தி.மு.க.வில் இணைந்தார் — கட்சித் தலைமை நிகழ்ச்சியில் பங்கேற்பு",
+     en:"Alur Shahnawaz joins the DMK at a party leadership event"},
+  s:{ta:"கட்சித் தலைமை நடத்திய நிகழ்ச்சியில் கலந்துகொண்டு அவர் கட்சியில் இணைந்தார்.",
+     en:"He joined the party at an event hosted by its leadership."},
+  b:{ta:"அவரது வருகை தொகுதி அளவில் கட்சியை வலுப்படுத்தும் என நிர்வாகிகள் தெரிவித்தனர்.",
+     en:"Office-bearers said his entry would strengthen the party at the constituency level."}},
+ {cat:"transport", src:"Hindu Tamil", time:{ta:"5 மணி நேரம் முன்",en:"5h ago"}, dur:30,
+  h:{ta:"வழக்கறிஞர் படுகொலையைக் கண்டித்து அடுத்தடுத்து ஆர்ப்பாட்டம்",
+     en:"Protests continue in condemnation of a lawyer's murder"},
+  s:{ta:"குற்றவாளிகளை உடனடியாகக் கைது செய்யக் கோரி வழக்கறிஞர்கள் போராட்டத்தில் ஈடுபட்டனர்.",
+     en:"Lawyers held demonstrations demanding the immediate arrest of those responsible."},
+  b:{ta:"பல்வேறு நீதிமன்ற வளாகங்களில் வேலைநிறுத்தம் அனுசரிக்கப்பட்டது; பாதுகாப்பு கோரிக்கைகளும் முன்வைக்கப்பட்டன.",
+     en:"Work was suspended at several court complexes, and demands for better protection were raised."}},
+ {cat:"politics", src:"Dinamani", time:{ta:"6 மணி நேரம் முன்",en:"6h ago"}, dur:30,
+  h:{ta:"'எந்தப் பிரச்னை பற்றியும் கவலைப்படாமல் சுற்றுப்பயணம்' — முதல்வரை விமர்சித்த நயினார்",
+     en:"'Touring without a care for any problem' — Nainar criticises the Chief Minister"},
+  s:{ta:"மாநிலத்தின் பிரச்னைகளைப் புறக்கணித்து சுற்றுப்பயணம் மேற்கொள்வதாக எதிர்க்கட்சித் தலைவர் விமர்சித்தார்.",
+     en:"The opposition leader accused the CM of touring while ignoring the state's problems."},
+  b:{ta:"அரசின் நிர்வாகம் குறித்து தொடர்ச்சியான கேள்விகளை எழுப்பிய அவர், மக்கள் பிரச்னைகளுக்கு முன்னுரிமை தர வேண்டும் எனக் கூறினார்.",
+     en:"Raising a series of questions about governance, he said people's problems must come first."}},
+ {cat:"government", src:"Maalai Malar", time:{ta:"7 மணி நேரம் முன்",en:"7h ago"}, dur:30,
+  h:{ta:"சிக்கந்தர் தர்கா வழக்கு: உச்ச நீதிமன்றம் பரபரப்பு உத்தரவு",
+     en:"Sikandar Dargah case: Supreme Court issues a significant order"},
+  s:{ta:"வழக்கில் உச்ச நீதிமன்றம் பிறப்பித்த உத்தரவு பரவலான கவனத்தை ஈர்த்துள்ளது.",
+     en:"The Supreme Court's order in the case has drawn wide attention."},
+  b:{ta:"தற்போதைய நிலையை அப்படியே பராமரிக்குமாறு நீதிமன்றம் உத்தரவிட்டது; அடுத்த விசாரணைக்கு தேதி குறிக்கப்பட்டது.",
+     en:"The court ordered that the status quo be maintained and set a date for the next hearing."}},
+];
+
+/* ---------------- State ---------------- */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+let lang = "ta";
+let queue = STORIES.map((_,i)=>i);
+let qi = 0;                 // index within queue
+let playing = false;
+let elapsed = 0;           // seconds into current story
+let timer = null;
+const liked = new Set(), saved = new Set();
+let filter = "all";
+const RING_LEN = 2*Math.PI*46;
+
+/* storage (optional) */
+try{
+  const r = JSON.parse(localStorage.getItem("kural-briefing")||"{}");
+  if(r.saved) r.saved.forEach(i=>saved.add(i));
+  if(r.liked) r.liked.forEach(i=>liked.add(i));
+  if(r.lang) lang = r.lang;
+}catch(e){}
+function persist(){ try{ localStorage.setItem("kural-briefing", JSON.stringify({saved:[...saved],liked:[...liked],lang})); }catch(e){} }
+
+/* ---------------- Build fixed bits ---------------- */
+const T = {
+  ta:{upnext:"அடுத்து",live:"இப்போது ஒலிக்கிறது",now:"ஒலிக்கிறது",readFull:"முழுவதும் படிக்க",
+      like:"விருப்பம்",save:"சேமி",share:"பகிர்",tTitle:"உங்கள் தொகுப்பை வடிவமை",
+      tSub:"ஒரு தலைப்பைத் தேர்ந்தெடுத்து இன்றைய செய்திகளை மையப்படுத்துங்கள்.",all:"அனைத்தும்",
+      sTitle:"பின்னர் கேட்க சேமித்தவை",sSub:"நீங்கள் சேமித்த செய்திகள் இங்கே.",
+      empty:"இன்னும் எதுவும் சேமிக்கப்படவில்லை",open:"மூல செய்தியைத் திற",min:"நிமிடம்",of:"/"},
+  en:{upnext:"Up next",live:"Now playing",now:"Now playing",readFull:"Read full",
+      like:"Like",save:"Save",share:"Share",tTitle:"Shape your briefing",
+      tSub:"Pick a topic to focus today's stories, or keep them all.",all:"All stories",
+      sTitle:"Saved to listen later",sSub:"Your bookmarked briefings live here.",
+      empty:"Nothing saved yet",open:"Open the source report",min:"min",of:"of"},
+};
+
+function fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+/* date label */
+(function(){
+  const d = new Date();
+  const en = d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  $("#dateLabel").textContent = "· "+en;
+})();
+
+/* waveform bars */
+const wave = $("#wave");
+for(let i=0;i<34;i++){ const b=document.createElement("span"); b.style.animationDelay=(i*0.045)+"s"; b.style.animationDuration=(0.7+ (i%5)*0.12)+"s"; wave.appendChild(b); }
+
+/* ring geometry */
+const ring = $("#ring");
+ring.style.strokeDasharray = RING_LEN;
+ring.style.strokeDashoffset = RING_LEN;
+
+/* ---------------- Rendering ---------------- */
+function cur(){ return STORIES[queue[qi]]; }
+
+function applyTheme(cat){
+  const c = CATS[cat];
+  app.style.setProperty("--accent", c.accent);
+  app.style.setProperty("--accent-ink", c.ink);
+}
+
+function renderSegs(){
+  const segs = $("#segs"); segs.innerHTML="";
+  queue.forEach((_,i)=>{
+    const s=document.createElement("div"); s.className="seg"+(i<qi?" done":"");
+    const fill=document.createElement("i");
+    if(i===qi) fill.style.width = (elapsed/cur().dur*100)+"%";
+    s.appendChild(fill); segs.appendChild(s);
+  });
+}
+
+function render(enter){
+  const st = cur(), c = CATS[st.cat];
+  applyTheme(st.cat);
+  $("#chipText").textContent = c[lang];
+  $("#chip").firstElementChild.nextElementSibling; // noop
+  $("#src").innerHTML = `<b>${st.src}</b><span class="dotsep">·</span>${st.time[lang]}`;
+  $("#headline").textContent = st.h[lang];
+  $("#summary").textContent = st.s[lang];
+  $("#timeDur").textContent = fmt(st.dur);
+  $("#timeNow").textContent = fmt(elapsed);
+  // actions
+  $("#likeBtn").classList.toggle("on", liked.has(queue[qi]));
+  $("#saveBtn").classList.toggle("on", saved.has(queue[qi]));
+  // up next
+  const nx = queue[(qi+1)%queue.length];
+  $("#upLabel").textContent = T[lang].upnext;
+  $("#upTitle").textContent = STORIES[nx].h[lang];
+  // queue meter
+  $("#qPos").textContent = qi+1;
+  $("#qTotal").textContent = queue.length;
+  const left = queue.slice(qi).reduce((a,i)=>a+STORIES[i].dur,0) - elapsed;
+  $("#qLeft").textContent = Math.max(1,Math.round(left/60))+" "+T[lang].min;
+  // ring
+  ring.style.strokeDashoffset = RING_LEN*(1-elapsed/st.dur);
+  renderSegs();
+  // labels
+  $("#likeBtn").querySelector(".lab").textContent=T[lang].like;
+  $("#saveBtn").querySelector(".lab").textContent=T[lang].save;
+  $("#shareBtn").querySelector(".lab").textContent=T[lang].share;
+  $("#readBtn").querySelector(".lab").textContent=T[lang].readFull;
+  $(".time .live").textContent = T[lang].live;
+  if(enter){
+    const s=$("#story"); s.classList.remove("enter"); void s.offsetWidth; s.classList.add("enter");
+  }
+}
+
+/* ---------------- Playback (graceful: visual timeline + TTS when available) ---------------- */
+let utter=null, voices=[];
+function loadVoices(){ try{ voices = speechSynthesis.getVoices()||[]; }catch(e){ voices=[]; } }
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function pickVoice(){
+  const want = lang==="ta" ? ["ta-","ta_"] : ["en-","en_"];
+  return voices.find(v=>want.some(w=>(v.lang||"").toLowerCase().startsWith(w.replace("_","-").slice(0,3)))) || null;
+}
+function speak(){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const st=cur();
+    utter=new SpeechSynthesisUtterance(st.h[lang]+". "+st.s[lang]);
+    const v=pickVoice(); if(v){ utter.voice=v; utter.lang=v.lang; }
+    utter.rate=1.02; utter.pitch=1;
+    speechSynthesis.speak(utter);
+  }catch(e){}
+}
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+
+function tick(){
+  elapsed += 0.1;
+  const st=cur();
+  if(elapsed>=st.dur){ next(true); return; }
+  $("#timeNow").textContent=fmt(elapsed);
+  ring.style.strokeDashoffset=RING_LEN*(1-elapsed/st.dur);
+  const f=$("#segs").children[qi]; if(f) f.firstChild.style.width=(elapsed/st.dur*100)+"%";
+}
+
+function setPlaying(on){
+  playing=on;
+  app.classList.toggle("playing",on);
+  const btn=$("#playBtn"); btn.classList.toggle("playing",on);
+  btn.setAttribute("aria-label", on?"Pause briefing":"Play briefing");
+  $("#playIcon").innerHTML = on
+    ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    : '<path d="M8 5v14l11-7L8 5Z"/>';
+  if(on){ clearInterval(timer); timer=setInterval(tick,100); speak(); hideHint(); }
+  else { clearInterval(timer); stopSpeak(); }
+}
+function play(){ setPlaying(true); }
+function pause(){ setPlaying(false); }
+function toggle(){ playing?pause():play(); }
+
+function goto(i, autoplay){
+  stopSpeak();
+  qi=(i+queue.length)%queue.length;
+  elapsed=0;
+  render(true);
+  if(autoplay||playing){ setPlaying(true); } else { ring.style.strokeDashoffset=RING_LEN; }
+}
+function next(auto){ goto(qi+1, auto||playing); }
+function prev(){ if(elapsed>2){ elapsed=0; render(); if(playing) speak(); return; } goto(qi-1, playing); }
+
+/* ---------------- Actions ---------------- */
+$("#playBtn").onclick=toggle;
+$("#prevBtn").onclick=prev;
+$("#nextBtn") && ($("#nextBtn").onclick=()=>next(false));
+$("#upnextBtn").onclick=()=>next(false);
+
+$("#likeBtn").onclick=()=>{ const id=queue[qi]; liked.has(id)?liked.delete(id):liked.add(id); persist(); render(); };
+$("#saveBtn").onclick=()=>{ const id=queue[qi]; saved.has(id)?saved.delete(id):saved.add(id); persist(); render(); renderSaved(); };
+$("#shareBtn").onclick=async()=>{
+  const st=cur(); const text=st.h[lang]+" — KURAL";
+  try{ await navigator.clipboard.writeText(text); toast(lang==="ta"?"தலைப்பு நகலெடுக்கப்பட்டது":"Headline copied"); }
+  catch(e){ toast(text); }
+};
+
+/* language */
+function setLang(l){
+  lang=l; app.dataset.lang=l; app.lang=l;
+  $("#langTa").classList.toggle("on",l==="ta"); $("#langTa").setAttribute("aria-pressed",l==="ta");
+  $("#langEn").classList.toggle("on",l==="en"); $("#langEn").setAttribute("aria-pressed",l==="en");
+  $("#tTitle").textContent=T[l].tTitle; $("#tSub").textContent=T[l].tSub;
+  $("#sTitle").textContent=T[l].sTitle; $("#sSub").textContent=T[l].sSub;
+  $("#rOpenLabel").textContent=T[l].open;
+  persist(); render(); buildTopics(); renderSaved();
+  if(playing) speak();
+}
+$("#langTa").onclick=()=>setLang("ta");
+$("#langEn").onclick=()=>setLang("en");
+
+/* ---------------- Topics sheet ---------------- */
+function counts(){ const m={}; STORIES.forEach(s=>m[s.cat]=(m[s.cat]||0)+1); return m; }
+function buildTopics(){
+  const list=$("#topicList"); list.innerHTML=""; const cts=counts();
+  const mkAll=document.createElement("button");
+  mkAll.className="topic"+(filter==="all"?" on":"");
+  mkAll.innerHTML=`<span class="sw" style="background:var(--gold)"></span>${T[lang].all}<span class="ct">${STORIES.length}</span>`;
+  mkAll.onclick=()=>applyFilter("all"); list.appendChild(mkAll);
+  Object.keys(CATS).forEach(cat=>{
+    if(!cts[cat]) return;
+    const b=document.createElement("button");
+    b.className="topic"+(filter===cat?" on":"");
+    b.innerHTML=`<span class="sw" style="background:${CATS[cat].accent}"></span>${CATS[cat][lang]}<span class="ct">${cts[cat]}</span>`;
+    b.onclick=()=>applyFilter(cat); list.appendChild(b);
+  });
+}
+function applyFilter(cat){
+  filter=cat;
+  const was=queue[qi];
+  queue = cat==="all" ? STORIES.map((_,i)=>i) : STORIES.map((_,i)=>i).filter(i=>STORIES[i].cat===cat);
+  if(!queue.length) queue=[was];
+  qi = Math.max(0, queue.indexOf(was)); if(qi<0) qi=0;
+  elapsed=0; buildTopics(); render(true);
+  ring.style.strokeDashoffset=RING_LEN;
+  if(playing) setPlaying(true);
+  closeSheets();
+}
+
+/* ---------------- Saved sheet ---------------- */
+function renderSaved(){
+  const list=$("#savedList"); list.innerHTML="";
+  if(!saved.size){ list.innerHTML=`<div class="empty">${T[lang].empty}</div>`; return; }
+  [...saved].forEach(id=>{
+    const st=STORIES[id], c=CATS[st.cat];
+    const row=document.createElement("button"); row.className="saved-row";
+    row.innerHTML=`<span class="av" style="background:color-mix(in oklab,${c.accent} 22%,var(--card));color:${c.accent}">${c[lang].slice(0,3)}</span>
+      <span class="t"><span class="h">${st.h[lang]}</span><span class="m">${st.src} · ${c[lang]}</span></span>
+      <span class="rm" aria-label="Remove">✕</span>`;
+    row.querySelector(".rm").onclick=(e)=>{ e.stopPropagation(); saved.delete(id); persist(); renderSaved(); render(); };
+    row.onclick=()=>{ const pos=queue.indexOf(id); if(pos>=0){ goto(pos,false);} else { applyFilter("all"); goto(queue.indexOf(id),false);} closeSheets(); };
+    list.appendChild(row);
+  });
+}
+
+/* ---------------- Reader ---------------- */
+$("#readBtn").onclick=openReader;
+function openReader(){
+  const st=cur(), c=CATS[st.cat];
+  $("#rCover").style.background=`radial-gradient(120% 120% at 20% 10%, color-mix(in oklab,${c.accent} 55%,transparent), transparent 70%), var(--card)`;
+  $("#rCover").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="${c.accent}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${CAT_ICON[st.cat]}</svg>`;
+  $("#rChipText").textContent=c[lang];
+  $("#rChip").style.background=c.accent; $("#rChip").style.color=c.ink;
+  $("#rHead").textContent=st.h[lang];
+  $("#rByline").innerHTML=`<b style="color:var(--fg)">${st.src}</b> · ${st.time[lang]} · ${fmt(st.dur)}`;
+  $("#rLead").textContent=st.s[lang];
+  $("#rBody1").textContent=st.b[lang];
+  $("#reader").classList.add("show");
+}
+$("#readClose").onclick=()=>$("#reader").classList.remove("show");
+
+/* ---------------- Sheets plumbing ---------------- */
+const scrim=$("#scrim");
+function openSheet(el){ scrim.classList.add("show"); el.classList.add("show"); }
+function closeSheets(){ scrim.classList.remove("show"); $("#topicSheet").classList.remove("show"); $("#savedSheet").classList.remove("show"); }
+$("#topicsBtn").onclick=()=>{ buildTopics(); openSheet($("#topicSheet")); };
+$("#savedBtn").onclick=()=>{ renderSaved(); openSheet($("#savedSheet")); };
+scrim.onclick=closeSheets;
+
+/* ---------------- Hint + toast ---------------- */
+function hideHint(){ $("#hint").classList.add("hide"); }
+$("#hintClose").onclick=hideHint;
+let toastT=null;
+function toast(msg){
+  let el=$("#toast");
+  if(!el){ el=document.createElement("div"); el.id="toast"; document.body.appendChild(el);
+    el.style.cssText="position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%);z-index:40;background:var(--card-2);border:1px solid var(--line-2);color:var(--fg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:opacity .2s;max-width:80vw;text-align:center"; }
+  el.textContent=msg; el.style.opacity="1"; clearInterval(toastT); clearTimeout(toastT);
+  toastT=setTimeout(()=>el.style.opacity="0",1700);
+}
+
+/* ---------------- Keyboard ---------------- */
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if($("#reader").classList.contains("show")){ if(e.key==="Escape") $("#reader").classList.remove("show"); return; }
+  if(scrim.classList.contains("show")){ if(e.key==="Escape") closeSheets(); return; }
+  switch(e.key){
+    case " ": case "k": e.preventDefault(); toggle(); break;
+    case "ArrowRight": case "ArrowDown": case "j": e.preventDefault(); next(false); break;
+    case "ArrowLeft": case "ArrowUp": e.preventDefault(); prev(); break;
+    case "s": $("#saveBtn").click(); break;
+    case "l": $("#likeBtn").click(); break;
+    case "r": openReader(); break;
+    case "t": buildTopics(); openSheet($("#topicSheet")); break;
+  }
+});
+
+/* ---------------- Swipe + wheel ---------------- */
+const stage=$(".stage");
+let tsY=0,tsX=0,tsT=0;
+stage.addEventListener("touchstart",e=>{ tsY=e.touches[0].clientY; tsX=e.touches[0].clientX; tsT=Date.now(); },{passive:true});
+stage.addEventListener("touchend",e=>{
+  const dy=e.changedTouches[0].clientY-tsY, dx=e.changedTouches[0].clientX-tsX, dt=Date.now()-tsT;
+  if(dt>700) return;
+  if(Math.abs(dy)>60 && Math.abs(dy)>Math.abs(dx)){ dy<0?next(false):prev(); }
+  else if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)){ dx<0?next(false):prev(); }
+},{passive:true});
+let wheelLock=false;
+stage.addEventListener("wheel",e=>{
+  if(Math.abs(e.deltaY)<18||wheelLock) return;
+  wheelLock=true; e.deltaY>0?next(false):prev(); setTimeout(()=>wheelLock=false,650);
+},{passive:true});
+
+/* ---------------- Boot ---------------- */
+setLang(lang);
+render(true);
+ring.style.strokeDashoffset=RING_LEN;
+</script>
+</body>
+</html>
