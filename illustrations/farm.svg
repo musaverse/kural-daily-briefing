@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" width="800" height="450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Agriculture illustration"><rect width="400" height="225" fill="#F7ECDD"/>
+<path d="M348 54L356 54M339.8 73.8L345.5 79.5M320 82L320 90M300.2 73.8L294.5 79.5M292 54L284 54M300.2 34.2L294.5 28.5M320 26L320 18M339.8 34.2L345.5 28.5" stroke="#E5733A" stroke-width="3.5" stroke-linecap="round"/><circle cx="320" cy="54" r="22" fill="#E5733A"/>
+<path d="M0 132Q100 104 200 124T400 112V225H0Z" fill="#D3DFC0"/>
+<g stroke="#7FA36B" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"><path d="M0 160Q120 134 240 152T400 144"/><path d="M0 184Q120 160 240 178T400 170"/><path d="M0 208Q120 186 240 204T400 196"/></g>
+<g stroke="#C9871F" stroke-width="2.5" fill="none"><path d="M40 132Q42 100 30 80M56 130Q56 96 66 76M70 128Q74 104 86 92"/></g>
+<g fill="#E9A93B"><ellipse cx="30" cy="80" rx="4" ry="9"/><ellipse cx="66" cy="76" rx="4" ry="9"/><ellipse cx="86" cy="92" rx="4" ry="8"/></g>
+<path d="M178 132Q206 112 236 132Z" fill="#B98A5E"/>
+<path d="M207 124V84" stroke="#5E8450" stroke-width="4" stroke-linecap="round"/>
+<path d="M207 100Q184 96 178 76Q202 76 207 98Z" fill="#7FA36B"/><path d="M207 92Q226 84 236 64Q212 64 207 90Z" fill="#5E8450"/>
+<g transform="translate(235.6 160.1) rotate(192) scale(1.1 -1.1)">
+<path d="M-380 -25H-30V25H-380Z" fill="#5B5FAA"/>
+<path d="M-380 9H-30V25H-380Z" fill="#45498F"/>
+<path d="M-150 -25Q-140 0-152 25M-96 -25Q-88 -4-100 25" stroke="#45498F" stroke-width="2" fill="none" opacity=".55"/>
+<rect x="-38" y="-28" width="32" height="56" rx="6" fill="#E5733A"/>
+<path d="M-31 -26V26M-23 -26V26M-15 -26V26" stroke="#C4582A" stroke-width="2.6"/>
+<rect x="-9" y="-15" width="16" height="30" fill="#B8BCC5"/>
+<path d="M-6 -14H46C54 -14 58 -10 58 -6C58 -2 54 0 48 0H38V14C24 20 8 20 -6 16Z" fill="#B8BCC5"/>
+<path d="M-6 6C8 12 26 14 38 10V14C24 20 8 20 -6 16Z" fill="#989DA8"/>
+<path d="M26 -14V-5M36 -14V-5M46 -13V-4" stroke="#989DA8" stroke-width="1.4"/>
+<path d="M10 -14C14 -26 26 -28 28 -21C28 -17 23 -15 20 -14Z" fill="#B8BCC5" stroke="#989DA8" stroke-width="1.3"/></g>
+<path transform="rotate(0 130 40)" d="M130 40l12 -7M134 49l14 -8M141 58l9 -5" stroke="#E5733A" stroke-width="3" stroke-linecap="round"/></svg>

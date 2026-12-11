@@ -29,7 +29,12 @@ contrast and simple layouts helps mobile reading. The player below applies all o
 - **Newspaper** — the day's edition as a browsable card grid, filterable by topic
 - **Audio** — a numbered playlist with "Play all" and per-item play
 - **Saved** — bookmarked stories (with a real empty state)
-- **Profile** — stats, language and a Midnight / Daylight theme toggle
+- **Profile** — stats, language and a Night / Paper theme toggle
+
+## Look & feel
+- **Paper** (default) and **Night** themes, using the warm cream / brick-red / teal / gold palette of the original KURAL site, with the indigo + orange of its illustrations
+- The original site's five **illustrations** (`illustrations/` — rain, election, cricket, train, farm) appear as story covers, audio-row thumbnails, the hero collage, the reader header, the player's art panel and the Saved empty state
+- Each category keeps its own accent colour (politics = indigo, government = teal, crime = brick, weather = blue, education = gold, transport = orange, local = green)
 
 ## Throughout
 - **Tamil ⟷ English** with real translations for every headline, summary and article
@@ -41,3 +46,7 @@ contrast and simple layouts helps mobile reading. The player below applies all o
 
 ## Run locally
 Open `index.html` in any modern browser. No build step, no dependencies.
+
+## Credits
+The illustrations in `illustrations/` are taken from the original KURAL / "Voice of Tamilagam" site
+(https://voiceoftamilagam.vercel.app) and remain the property of its owners.

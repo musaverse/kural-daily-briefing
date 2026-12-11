@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" width="800" height="450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cricket illustration"><rect width="400" height="225" fill="#F7ECDD"/>
+<rect y="176" width="400" height="49" fill="#D3DFC0"/>
+<rect x="40" y="172" width="150" height="20" fill="#EFDFC9"/>
+<g fill="#FBF8F3" stroke="#CFCAC2" stroke-width="2"><rect x="62" y="104" width="8" height="84" rx="2"/><rect x="78" y="104" width="8" height="84" rx="2"/><rect x="94" y="104" width="8" height="84" rx="2"/></g>
+<path d="M60 102H80M84 102H104" stroke="#E9A93B" stroke-width="5" stroke-linecap="round"/>
+<path d="M184 66H214M192 80H226M184 52H206" stroke="#F3A774" stroke-width="3" stroke-linecap="round"/>
+<circle cx="166" cy="64" r="13" fill="#D9553A"/><path d="M158 54Q170 64 160 76M164 52Q176 64 166 76" stroke="#FBF8F3" stroke-width="1.6" fill="none"/>
+<g transform="translate(232 126) rotate(40)">
+<rect x="-15" y="-4" width="30" height="92" rx="7" fill="#E7C79C"/><path d="M-4 0V84" stroke="#D2AE7E" stroke-width="3"/>
+<rect x="-5" y="-58" width="10" height="56" rx="4" fill="#5B5FAA"/>
+</g>
+<g transform="translate(280.1 124.3) rotate(-140) scale(1 1)">
+<path d="M-380 -25H-30V25H-380Z" fill="#5B5FAA"/>
+<path d="M-380 9H-30V25H-380Z" fill="#45498F"/>
+<path d="M-150 -25Q-140 0-152 25M-96 -25Q-88 -4-100 25" stroke="#45498F" stroke-width="2" fill="none" opacity=".55"/>
+<rect x="-38" y="-28" width="32" height="56" rx="6" fill="#E5733A"/>
+<path d="M-31 -26V26M-23 -26V26M-15 -26V26" stroke="#C4582A" stroke-width="2.6"/>
+<rect x="-9" y="-15" width="16" height="30" fill="#B8BCC5"/>
+<path d="M-6 -18C10 -24 26 -24 34 -18L36 18C24 24 8 24 -6 18Z" fill="#B8BCC5"/>
+<path d="M-6 6C10 12 24 14 36 12L36 18C24 24 8 24 -6 18Z" fill="#989DA8"/>
+<g fill="#CCCFD6" stroke="#989DA8" stroke-width="1.3">
+<rect x="26" y="-19" width="22" height="10" rx="5"/>
+<rect x="27" y="-8" width="23" height="10" rx="5"/>
+<rect x="27" y="3" width="22" height="10" rx="5"/>
+<rect x="25" y="14" width="19" height="9" rx="4.5"/>
+</g>
+<path d="M4 -16C14 -30 34 -33 44 -25C48 -22 46 -16 40 -17C30 -21 20 -17 12 -8Z" fill="#B8BCC5" stroke="#989DA8" stroke-width="1.3"/></g>
+<path transform="rotate(0 330 40)" d="M330 40l12 -7M334 49l14 -8M341 58l9 -5" stroke="#9496CE" stroke-width="3" stroke-linecap="round"/></svg>
