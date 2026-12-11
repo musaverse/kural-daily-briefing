@@ -1,24 +1,43 @@
-# KURAL — Tamil Voice News (reimagined)
+# KURAL — Tamil Voice News (advanced edition)
 
-A full, immersive, audio-first redesign of a Tamil Nadu news app — five sections in
-one cohesive interface, with a living accent that shifts colour by news category.
+A research-backed, audio-first redesign of a Tamil Nadu news app. The centrepiece is a
+continuous news **flow** — press play once and stories run one after another — steered by
+light-touch voice-UI controls, typeset in **Anek Tamil** for easy on-screen reading.
 
 **Live preview:** https://musaverse.github.io/kural-daily-briefing/
 
-## Sections
-- **Home** — greeting, a one-tap *daily briefing* hero, topic filters, top story and "In your orbit"
+## Why it's built this way (research)
+Studies of smart-speaker and voice news find that a fixed, passive *briefing* is the weak
+model: people prefer **interactive, steerable** audio, and interactivity even raises the
+assistant's perceived credibility ("Tell Me More", CHI 2019, n=21). Continuous audio "flows"
+plus light steering cut the time users spend looking at the screen by roughly half at no
+added cognitive load (semi-aural interfaces, *Interacting with Computers* 2016, n=20).
+Hybrid audio **+ synced visual** text lowers cognitive load, and bigger type with high
+contrast and simple layouts helps mobile reading. The player below applies all of this.
+
+## The advanced player
+- **Flow by default** — one play starts a continuous queue that auto-advances
+- **Interactive waveform scrubber** — drag anywhere to seek; the bars fill as it plays
+- **Skip ±15s**, previous / next, and a **playback-speed** control (0.75×–2×)
+- **Live synced transcript** — each line highlights and auto-scrolls as it is read (hybrid audio+visual)
+- **Chapters** across the top + a **queue sheet** to jump to any story
+- **Steering chips** — *Tell me more* (opens the full report), *Skip topic*, Like, Save, Share
+- Always-visible "**N / 12 · X min left**" so you never lose your place
+
+## Five sections
+- **Home** — greeting, the one-tap *flow* hero, topic filters, top story and "In your orbit"
 - **Newspaper** — the day's edition as a browsable card grid, filterable by topic
-- **Audio News** — a numbered playlist of bulletins with "Play all" and per-item play
-- **Saved** — your bookmarked stories (with a real empty state)
-- **Profile** — stats, language and a working Midnight/Daylight theme toggle
+- **Audio** — a numbered playlist with "Play all" and per-item play
+- **Saved** — bookmarked stories (with a real empty state)
+- **Profile** — stats, language and a Midnight / Daylight theme toggle
 
 ## Throughout
-- An **immersive briefing player** (swipe / arrow keys / space) that auto-advances story to story
-- A **persistent mini-player** that follows you across tabs
 - **Tamil ⟷ English** with real translations for every headline, summary and article
-- A quiet **reader** view, Save / Like / Share, large touch targets
-- Graceful audio: uses the browser voice when present, always keeps the visual briefing running
-- Remembers language, theme and saves (localStorage); works on mobile, tablet and desktop
+- **Anek Tamil / Anek Latin** type, Space Mono for technical readouts; a living accent per category
+- A persistent **mini-player** across tabs; a quiet **reader** view
+- Graceful audio: uses the browser voice when present, always keeps the visual flow running
+- Remembers language, theme, speed and saves (localStorage); mobile, tablet and desktop
+- Keyboard: space = play, ← / → = ∓15s, ↑ / ↓ = prev / next, Esc = close
 
 ## Run locally
 Open `index.html` in any modern browser. No build step, no dependencies.
