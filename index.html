@@ -1102,10 +1102,15 @@ $("#speedBtn").onclick=()=>{ const S=[1,1.25,1.5,1.75,.75];
   $("#speedLbl").textContent=speed+"×"; $("#mSpeed").textContent=speed+"×";
   if(playing&&usingSpeech) startLine() };
 $("#shareBtn").onclick=async()=>{ const st=curStory();
-  const d={title:"KURAL",text:st.h[lang],url:location.href};
-  try{ if(navigator.share) await navigator.share(d);
-    else { await navigator.clipboard.writeText(st.h[lang]+" — "+location.href); toast(t("copied")) } }
-  catch(e){}
+  const line=st.h[lang]+" — "+location.href;
+  /* Web Share is refused outright in some embedded frames, so a failure
+     has to fall through to the clipboard rather than be swallowed. */
+  if(navigator.share){
+    try{ await navigator.share({title:"KURAL",text:st.h[lang],url:location.href}); return }
+    catch(e){ if(e&&e.name==="AbortError") return }
+  }
+  try{ await navigator.clipboard.writeText(line); toast(t("copied")) }
+  catch(e){ toast(line) }
 };
 $("#langBtn").onclick=()=>{ lang=lang==="ta"?"en":"ta"; persist(); pickVoices();
   const wasPlaying=playing; hush(); script=buildScript(curStory(),curDepth());
