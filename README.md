@@ -1,13 +1,24 @@
 # KURAL — குரல்
 
-Tamil Nadu news as **one continuous audio flow you steer**. Press play once and the
-day runs; everything else is a way of steering it without losing your place.
+**Tamil Nadu news as one continuous audio flow you steer.**
+
+Press play once and the day runs. Everything else is a way of steering it without
+losing your place.
 
 **Live:** https://musaverse.github.io/kural-daily-briefing/
 
-One file, no build step, no dependencies, nothing to install. Open `index.html`.
-
 ---
+
+## The idea
+
+A news app usually asks you to choose before it gives you anything: a grid of cards,
+each with its own play button, each choice a small cost paid before the first word is
+heard. That works when you are looking at a screen. It fails in the moments people
+actually want audio news — walking, cooking, driving — when choosing is the one thing
+you cannot spare attention for.
+
+So the default here is motion, not choice. The day plays. You steer it while it runs,
+and every control is built so that using it never costs you your place.
 
 ## What it does
 
@@ -15,89 +26,86 @@ One file, no build step, no dependencies, nothing to install. Open `index.html`.
 the day — no account, no sign-in, no empty shelves to scroll past.
 
 **Go deeper never interrupts.** Tap it and the story is marked; the long version plays
-when the current one finishes. A counter shows what is waiting. You steer the day
-while it runs instead of stopping it to make a choice.
+when the current one finishes. A counter shows what is waiting. You register interest
+without stopping to act on it, which is the only way interest survives a flow.
 
 **One dial sets the depth.** Brief, Standard or Deep — the same twelve stories every
-time, with the dial showing each setting's real total length. Depth adds the question
-and answer pass and the closing context; it never swaps in different news.
+time, with the dial showing each setting's real total length. Depth decides how far
+into a story you go; it never swaps in different news. You are changing your appetite,
+not the edition.
 
 **A beat between stories.** Playback rests for a moment, the next headline fades up and
-Go deeper pulses. It is the opening to steer, and it is deliberate: without a pause
-there is nowhere to speak up.
+Go deeper pulses. It is the opening to steer, and it is deliberate: with no pause there
+is nowhere to speak up, and the moment passes.
 
 **One fixed line of controls.** Go deeper keeps its words, Save and Less of this are
-icons, and speed and Share sit up beside the waveform. Nothing scrolls out of reach,
-at any screen width.
+icons, and speed and Share sit up beside the waveform. Nothing scrolls sideways out of
+reach, at any width. A control you have to hunt for is a control you will not use at
+a red light.
 
-**A layout per pointer, from one set of markup.** On a phone the player is the screen;
-tapping "Today's stories" sends it down and raises the day over it, with the player
-docked as a bar you tap to go back. From 1000px the day's list fills the window and
-the player is a bar along the bottom: now playing at the left, transport over the
-waveform in the middle, depth dial over the steering row at the right, and the whole
-day's progress as a hairline across the top edge.
+**A layout per pointer.** On a phone the player is the screen; tapping "Today's stories"
+sends it down and raises the day over it, with the player docked as a bar you tap to
+come back. On a desktop the day's list fills the window and the player is a bar along
+the bottom — now playing at the left, transport over the waveform in the middle, depth
+dial over the steering row at the right, and the whole day's progress as a hairline
+along the top edge. Two habits, one piece of furniture.
+
+**Choosing never closes anything.** Pick a story from the list and it starts playing in
+the docked bar while the list stays exactly where it was. Browsing and listening are
+not modes you switch between.
 
 **Read along whenever you want.** The headline lights as it is read, each line appears
 as it is spoken, and the full transcript is one tap away — a side panel on a desktop,
-closed by default everywhere.
+closed by default everywhere, because text offered unasked becomes text to dismiss.
 
 **Driving mode is four buttons.** Each at least 96px tall, no scrolling, no feed, no
 microphone. Usable at a glance, and usable in silence.
 
 **Both languages, switched mid-flow.** Tamil and English, changed without losing the
-story or the position in it.
+story or your position inside it.
 
-**It degrades honestly.** If the browser has no voice for the current language the flow
-keeps running on its own timing and a quiet line points to the transcript. No dead end,
-no instruction to go and install another browser.
+**It degrades honestly.** Where a device has no voice for the current language the flow
+keeps running and a quiet line points to the transcript. No dead end, and no instruction
+to go and install a different browser.
 
-**It remembers.** Language, depth, speed, saved stories and muted topics persist
-between visits.
+**It remembers.** Language, depth, speed, saved stories and muted topics persist between
+visits, so the app you return to is the one you left.
 
 ## Why it is shaped this way
 
-Every decision above comes from published work on audio news interfaces, not from taste.
+Every decision above answers to published work on audio news interfaces, not to taste.
 
-| Finding | What the app does |
+| Finding | What the design does |
 | --- | --- |
 | Listeners prefer **interactive** news to a fixed briefing, and rate the interactive version more credible — but they **hesitate to interrupt**, and then forget what they wanted to ask.<br><sub>Oh et al., *Tell Me More*, CHI '19 LBW, n=21</sub> | **Go deeper queues; it never stops playback.** One tap marks the story, the long version follows the current one, and a counter holds the thought so you do not have to. |
 | Segments written as **headline → summary → Q&A** (most important to most specific), truncated to a word budget to hit a target length. 80% would reuse it, against 63% for plain article narration.<br><sub>Laban et al., *NewsPod*, IUI '22</sub> | **The depth dial truncates rather than substitutes.** Same stories, same order; depth decides how far into each one you go. |
 | Deliberate **silences and an explicit invitation** raised the share of listeners who interacted from **55% to 85%**.<br><sub>ibid.</sub> | **The beat between stories**, with every control live and nothing covering the screen. |
-| **Push-to-talk, not always-listening** — continuous monitoring is a privacy problem, and the mic picks up the programme's own voice.<br><sub>ibid.</sub> | **Driving mode needs no microphone.** Four buttons, not a listening orb. |
+| **Push-to-talk, not always-listening** — continuous monitoring is a privacy problem, and a microphone picks up the programme's own voice.<br><sub>ibid.</sub> | **Driving mode needs no microphone.** Four buttons, not a listening orb. |
 | Voice-steered **aural flows halve the time spent looking at the screen**, at the same usability and cognitive effort.<br><sub>Olaosebikan et al., *Semi-aural Interfaces*, n=20</sub> | **The app opens on the player**, with the day's list a step away rather than the first thing you meet. |
 | Hybrid **audio + synced text** lowers cognitive load. | **The lit headline, the live line and the transcript**, in sync with the voice. |
 | Single glance off the road **≤ 2s**, total eyes-off-road **≤ 12s** <sub>(NHTSA visual-manual guidelines)</sub>; "limit controls and content to what's relevant in the car" <sub>(Apple CarPlay HIG)</sub> | **Driving mode: four targets, each ≥ 96px tall**, no scrolling, headline clamped to three lines. |
 
-## Audio
+## Visual language
 
-The player drives speech synthesis line by line, with a distinct voice and pitch for
-the questioner and the responder, so the Q&A reads as a conversation. Where the browser
-has no voice for the current language, the same flow runs on estimated timings and the
-transcript stays in sync.
+**Dark to listen, light to browse.** The player is a deep, near-black field; the day's
+list is warm paper. The two states are told apart by temperature before you read a word
+of either.
 
-To move to recorded narration, give a story an audio URL and play it in `startLine()`.
-Timing, progress, transcript sync and the queue are all driven off line boundaries
-already and need no change.
+**Colour carries the subject.** Every category has its own accent — weather, education,
+government, crime, politics, transport, local. It lights the headline, the waveform,
+the progress bar and the wash of colour behind the player, so the screen shifts hue as
+the day moves between subjects. It is the one thing that changes without being asked.
 
-Line lengths are estimated from **characters, not words**: Tamil packs a clause into a
-single long word, so a words-per-second estimate reads it as roughly four times faster
-than it is.
+**The waveform is the pulse.** It fills as the story is read, flattens when you pause,
+and sits directly under the transport on a desktop, where a seek bar would normally go.
 
-## Content
+**Illustration stays in the background.** The drawings are not story covers claiming to
+depict the news; they are blurred and tinted into the ambient field behind the player,
+and shown at thumbnail size on the docked bar. Decoration that does not pretend to be
+information.
 
-Stories live in the `STORIES` array near the top of the `<script>`. Each is one segment:
-
-```js
-{ cat, src, art, time:{ta,en},
-  h:{ta,en},                       // headline        — always spoken
-  s:{ta,en},                       // summary         — always spoken
-  qa:[{q:{ta,en}, a:{ta,en}}],     // Q&A             — Standard and Deep
-  ctx:{ta,en} }                    // closing context — Deep only
-```
-
-Categories carry their own accent colour, set in `:root` as `--accent` per `data-cat`.
-The accent drives the headline glow, the waveform, the progress bar and the ambient
-field behind the player, so the screen shifts hue as the day moves between subjects.
+**Type does the hierarchy.** Anek Tamil and Anek Latin throughout, with a monospaced
+face reserved for durations, counts and positions, so numbers never read as prose.
 
 ## Keyboard
 
@@ -106,6 +114,6 @@ field behind the player, so the screen shifts hue as the day moves between subje
 
 ## Credits
 
-Illustrations in `illustrations/` come from the KURAL / "Voice of Tamilagam" site
+Illustrations come from the KURAL / "Voice of Tamilagam" site
 (https://voiceoftamilagam.vercel.app) and remain the property of its owners.
 Type is Anek Tamil and Anek Latin.
