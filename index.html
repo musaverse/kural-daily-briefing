@@ -46,10 +46,12 @@ html[lang="ta"]{ --ff:"Anek Tamil","Anek Latin",system-ui,sans-serif; }
 html,body{margin:0;padding:0}
 html{background:var(--stage)}
 body{
-  font-family:var(--ff); background:var(--paper); color:var(--ink);
+  font-family:var(--ff); background:var(--stage); color:var(--ink);
   font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
-  overscroll-behavior-y:none;
+  overscroll-behavior-y:none; height:100dvh; overflow:hidden;
 }
+/* Two states, not a scroll: the player, and the day's list over it. */
+.app{position:relative;height:100dvh;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:6px}
@@ -60,10 +62,14 @@ button{background:none;border:0;cursor:pointer;padding:0}
 
 /* ── STAGE ─────────────────────────────────────────────────── */
 .stage{
-  position:relative; min-height:100dvh; background:var(--stage); color:var(--stage-ink);
+  position:absolute; inset:0; background:var(--stage); color:var(--stage-ink);
   display:flex; flex-direction:column; overflow:hidden;
   padding:calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 18px);
+  transform-origin:50% 0;
+  transition:transform .52s var(--ease), opacity .42s var(--ease), filter .52s var(--ease);
 }
+[data-view="list"] .stage{transform:scale(.9) translateY(-10px);opacity:.3;
+  filter:saturate(.7);pointer-events:none}
 /* ambient art: blurred, duotoned to the accent, drifting */
 .amb{position:absolute;inset:-18%;z-index:0;pointer-events:none;opacity:.42;
   transition:opacity .9s var(--ease)}
@@ -130,8 +136,16 @@ html[lang="ta"] .liveline{line-height:1.8;font-size:18px}
   stroke-width:1.6;stroke-linecap:round}
 
 /* waveform */
-.wave{display:flex;align-items:center;justify-content:flex-start;gap:3px;height:40px;margin:auto 0 14px;
-  padding-top:18px;flex:0 0 auto;overflow:hidden}
+.waverow{display:flex;align-items:flex-end;gap:8px;margin:auto 0 14px;padding-top:18px;flex:0 0 auto}
+.wave{display:flex;align-items:center;justify-content:flex-start;gap:3px;height:40px;
+  flex:1 1 auto;min-width:0;overflow:hidden}
+.wbtn{flex:0 0 auto;height:38px;min-width:38px;padding:0 10px;border-radius:19px;
+  display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--stage-ink);
+  font-size:13px;font-weight:500;transition:background .2s,transform .18s}
+.wbtn:hover{background:rgba(255,255,255,.18)} .wbtn:active{transform:scale(.92)}
+.wbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.wbtn.speed{font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .wave b{display:block;width:3px;border-radius:2px;background:var(--stage-ink);opacity:.22;
   transition:opacity .3s, background .5s; will-change:transform}
 .wave.on b{animation:bar 1s ease-in-out infinite alternate}
@@ -171,16 +185,17 @@ html[lang="ta"] .liveline{line-height:1.8;font-size:18px}
 .stage.playing .play{box-shadow:0 0 44px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
 
 /* steering — the research bit: never interrupts the flow */
-.steer{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
-  margin:0 -20px;padding-inline:20px}
-.steer::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 17px;
+.steer{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 17px;
   border-radius:22px;background:rgba(255,255,255,.1);color:var(--stage-ink);font-size:14.5px;
   font-weight:500;white-space:nowrap;transition:background .2s,transform .18s,color .2s}
 .chip:hover{background:rgba(255,255,255,.18)} .chip:active{transform:scale(.95)}
 .chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
-.chip.key{background:var(--accent);color:#fff;filter:saturate(1.1)}
+.chip.key{background:var(--accent);color:#fff;filter:saturate(1.1);flex:1 1 auto;min-width:0}
+.chip:not(.key){flex:0 0 auto;width:46px;padding:0}
+.chip:not(.key) span:not(.n){display:none}
+.chip.key span:not(.n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.key:hover{filter:saturate(1.1) brightness(1.1)}
 .chip.on{background:var(--stage-ink);color:var(--stage)}
 .chip .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
@@ -222,19 +237,32 @@ html[lang="ta"] .tr p{line-height:1.75}
 .tr p.past{color:rgba(247,241,234,.5)}
 
 /* scroll cue */
-.cue{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;
+.cue{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;width:100%;
   color:var(--stage-ink-2);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
-  text-decoration:none;padding:6px}
+  text-decoration:none;padding:8px;border-radius:12px;transition:color .2s,background .2s}
+.cue:hover{color:var(--stage-ink);background:rgba(255,255,255,.06)}
+.cue svg{transition:transform .3s var(--ease)}
 .cue svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
   animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 
 /* ── PAPER: what's coming ──────────────────────────────────── */
-.paper{background:var(--paper);padding:38px 20px calc(var(--safe-b) + 120px);position:relative}
+.sheet{position:absolute;inset:0;z-index:20;background:var(--paper);color:var(--ink);
+  border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(100%);transition:transform .52s var(--ease);
+  box-shadow:0 -24px 70px -24px rgba(0,0,0,.6);will-change:transform}
+[data-view="list"] .sheet{transform:none}
+.shead{flex:0 0 auto;display:flex;justify-content:center;padding:calc(var(--safe-t) + 10px) 0 2px}
+.grab{width:56px;height:26px;display:grid;place-items:center;border-radius:13px}
+.grab::before{content:"";display:block;width:40px;height:4px;border-radius:3px;background:var(--line);
+  transition:background .2s}
+.grab:hover::before{background:var(--ink-3)}
+.sbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:10px 20px calc(var(--safe-b) + 108px)}
 .ph{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
-.ph h2{margin:0;font-size:25px;font-weight:600;letter-spacing:-.01em}
+.ph h2{margin:0;font-size:23px;font-weight:600;letter-spacing:-.01em}
 .ph .c{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.04em}
-.phs{margin:0 0 22px;color:var(--ink-2);font-size:15px;max-width:40ch}
+.phs{margin:2px 0 18px;color:var(--ink-2);font-size:14.5px;max-width:44ch}
 
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .row{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);
@@ -270,25 +298,35 @@ html[lang="ta"] .row h3{line-height:1.55;font-size:16px}
   background:transparent;font-size:14px;color:var(--ink-2);white-space:nowrap;transition:all .2s}
 .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
-.lib{margin-top:36px}
+.lib{margin-top:34px}
 .lib h2{font-size:19px;font-weight:600;margin:0 0 3px}
 .empty{color:var(--ink-3);font-size:14.5px;padding:16px 0 0;margin:0}
 .foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;line-height:1.6}
 .foot a{color:var(--ink-2)}
 
-/* jump-back pill */
-.jump{position:fixed;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translate(-50%,120%);
-  z-index:40;display:flex;align-items:center;gap:11px;height:56px;padding:0 10px 0 20px;
-  border-radius:28px;background:var(--ink);color:var(--paper);max-width:min(92vw,420px);
-  box-shadow:0 14px 34px -10px rgba(25,20,17,.5);transition:transform .4s var(--ease)}
-.jump.show{transform:translate(-50%,0)}
-.jump .t{flex:1;min-width:0;text-align:left;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;font-weight:500}
-.jump .t s{display:block;text-decoration:none;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
-  color:rgba(251,246,240,.55);font-weight:600}
-.jump .pp{width:42px;height:42px;border-radius:50%;background:var(--paper);color:var(--ink);
-  display:grid;place-items:center;flex:0 0 auto}
-.jump .pp svg{width:19px;height:19px;fill:currentColor}
+/* the docked player — tap it to come back up to full screen */
+.mini{position:absolute;left:12px;right:12px;bottom:calc(var(--safe-b) + 12px);z-index:30;
+  display:flex;align-items:center;gap:8px;height:64px;padding:0 8px 0 8px;
+  border-radius:20px;background:var(--stage-2);color:var(--stage-ink);overflow:hidden;
+  box-shadow:0 16px 40px -12px rgba(0,0,0,.55);
+  transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none;
+  transition:transform .5s var(--ease),opacity .3s var(--ease)}
+[data-view="list"] .mini{transform:none;opacity:1;pointer-events:auto}
+.mini-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;height:100%;text-align:left}
+.mini-art{flex:0 0 auto;width:46px;height:46px;border-radius:13px;overflow:hidden;background:var(--accent);
+  display:grid;place-items:center;transition:background .5s var(--ease)}
+.mini-art img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.mini-t{flex:1;min-width:0;font-size:14.5px;font-weight:500;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.mini-t s{display:block;text-decoration:none;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--stage-ink-2);font-weight:600;margin-bottom:1px}
+.mini-pp{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--stage-ink);
+  color:var(--stage);display:grid;place-items:center;transition:transform .18s}
+.mini-pp:active{transform:scale(.92)}
+.mini-pp svg{width:20px;height:20px;fill:currentColor}
+.mini-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;
+  transform:scaleX(var(--f,0));background:var(--accent);filter:brightness(1.5);
+  transition:transform .25s linear}
 
 /* ── DRIVING MODE ──────────────────────────────────────────────
    NHTSA: single glance ≤2s, total eyes-off-road ≤12s.
@@ -370,11 +408,16 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
 @media(min-width:760px){
   body{font-size:18px}
   .stage{padding-inline:max(40px,calc((100vw - 980px)/2))}
-  .paper{padding-inline:max(40px,calc((100vw - 760px)/2))}
+  .sbody{padding-inline:max(40px,calc((100vw - 760px)/2))}
   .np{padding-block:22px}
   /* keep the controls in a reachable column instead of spanning the window */
-  .wave,.silent,.depth,.prog,.meta,.transport,.cue{max-width:620px}
-  .steer{max-width:640px;margin-inline:0;padding-inline:0}
+  .waverow,.silent,.depth,.prog,.meta,.transport,.cue{max-width:620px}
+  .steer{max-width:620px}
+  .chip:not(.key){width:auto;padding:0 17px}
+  .chip:not(.key) span:not(.n){display:inline}
+  .chip.key{flex:0 0 auto}
+  .mini{left:50%;right:auto;transform:translate(-50%,calc(100% + 24px));width:min(560px,92vw)}
+  [data-view="list"] .mini{transform:translate(-50%,0)}
   .cue{justify-content:flex-start}
   .transport{justify-content:flex-start;gap:20px}
   .dgrid{grid-template-columns:repeat(4,1fr)}
@@ -384,7 +427,8 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
 </style>
 </head>
 <body>
-<a class="skip" href="#paper">Skip to today's stories</a>
+<a class="skip" href="#sheet" id="skipLink">Skip to today's stories</a>
+<div class="app" id="app" data-view="player">
 
 <!-- ══ STAGE — the app opens on the player, not on a feed ══ -->
 <section class="stage" id="stage" data-cat="politics" aria-label="Now playing">
@@ -403,12 +447,17 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
   </div>
 
   <div class="np">
-    <p class="kicker"><b id="kCat">POLITICS</b><span class="dot"></span><span id="kPos">1 of 12</span></p>
+    <p class="kicker"><b id="kCat">POLITICS</b></p>
     <h1 class="head" id="head">—</h1>
     <p class="sub" id="sub"></p>
     <p class="srcline"><span id="srcName"></span><span class="dot"></span><span id="srcTime"></span></p>
     <p class="liveline" id="liveLine" aria-live="off"></p>
-    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="waverow">
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <button class="wbtn speed" id="speedBtn" aria-label="Playback speed"><span id="speedLbl">1×</span></button>
+      <button class="wbtn" id="shareBtn" aria-label="Share">
+        <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg></button>
+    </div>
   </div>
 
   <p class="silent" id="silentNote" hidden>
@@ -422,7 +471,7 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
   </div>
 
   <div class="prog" id="prog" role="group" aria-label="Stories in this flow"></div>
-  <p class="meta"><span id="mLeft">—</span><span id="mSpeed">1×</span></p>
+  <p class="meta"><span id="mLeft">—</span><span id="mPos"></span></p>
 
   <div class="transport">
     <button class="tbtn" id="prevBtn" aria-label="Previous story">
@@ -446,21 +495,20 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
       <svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg><span id="saveLbl">Save</span></button>
     <button class="chip" id="muteTopic">
       <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span id="muteLbl">Less of this</span></button>
-    <button class="chip" id="speedBtn">
-      <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg><span id="speedLbl">1×</span></button>
-    <button class="chip" id="shareBtn">
-      <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg><span id="shareLbl">Share</span></button>
   </div>
 
-  </div>
-  <a class="cue" href="#paper" id="cue">
+  <button class="cue" id="cue" aria-expanded="false" aria-controls="sheet">
     <span id="cueLbl">Today's stories</span>
     <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-  </a>
+  </button>
 </section>
 
 <!-- ══ PAPER — what's coming, as a queue you edit ══ -->
-<section class="paper" id="paper">
+<section class="sheet" id="sheet" aria-label="Today's stories">
+  <div class="shead">
+    <button class="grab" id="sheetClose" aria-label="Back to the player"></button>
+  </div>
+  <div class="sbody" id="sbody">
   <div class="ph"><h2 id="pTitle">What's coming</h2><span class="c" id="pCount"></span></div>
   <p class="phs" id="pSub">Tap any story to jump there. The flow keeps going on its own.</p>
   <div class="filters" id="filters"></div>
@@ -478,12 +526,20 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
   </div>
 
   <p class="foot" id="foot"></p>
+  </div>
 </section>
 
-<button class="jump" id="jump">
-  <span class="t"><s id="jumpK">Now playing</s><span id="jumpT"></span></span>
-  <span class="pp" id="jumpPP"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-</button>
+<!-- docked player: tap it to come back up to full screen -->
+<div class="mini" id="mini">
+  <button class="mini-open" id="miniOpen">
+    <span class="mini-art"><img id="miniImg" src="illustrations/rain.svg" alt=""></span>
+    <span class="mini-t"><s id="jumpK">Now playing</s><span id="jumpT"></span></span>
+  </button>
+  <button class="mini-pp" id="miniPP" aria-label="Play">
+    <svg viewBox="0 0 24 24" id="miniPPIcon"><path d="M8 5v14l11-7z"/></svg></button>
+  <i class="mini-bar" id="miniBar"></i>
+</div>
+</div>
 
 <!-- ══ TRANSCRIPT ══ -->
 <div class="tr" id="tr" role="dialog" aria-modal="true" aria-label="Transcript" hidden>
@@ -541,6 +597,7 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
    ═══════════════════════════════════════════════════════════════ */
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$("#app");
 
 const CATS={
   politics:{ta:"அரசியல்",en:"Politics"}, government:{ta:"ஆட்சி",en:"Government"},
@@ -721,7 +778,7 @@ const STORIES=[
 const T={
  ta:{deeper:"மேலும் விரிவாக",save:"சேமி",saved:"சேமிக்கப்பட்டது",less:"இது குறைவாக",share:"பகிர்",
      of:"/",brief:"சுருக்கம்",standard:"வழக்கமான",deep:"ஆழமாக",left:"மீதம்",next:"அடுத்து",
-     coming:"அடுத்து வருபவை",comingSub:"எந்தச் செய்தியையும் தொட்டு அங்கே செல்லலாம். ஓட்டம் தானாகத் தொடரும்.",
+     coming:"அடுத்து வருபவை",comingSub:"ஒரு செய்தியைத் தொட்டால் அது ஒலிக்கும்; ஓட்டம் தொடரும்.",
      queued:"ஆழமாகக் கேட்க வரிசையில்",savedT:"சேமித்தவை",noQueue:"ஒரு செய்தியில் “மேலும் விரிவாக” என்றால், அது இப்போது ஓடுவதை நிறுத்தாமல் இங்கே சேரும்.",
      noSaved:"நீங்கள் சேமிக்கும் செய்திகள் இங்கே தோன்றும்.",transcript:"எழுத்து வடிவம்",
      all:"எல்லாம்",today:"இன்றைய செய்திகள்",nowPlaying:"இப்போது ஒலிக்கிறது",driving:"ஓட்டுநர் முறை",
@@ -731,7 +788,7 @@ const T={
      added:"வரிசையில் சேர்க்கப்பட்டது",end:"இன்றைய ஓட்டம் முடிந்தது"},
  en:{deeper:"Go deeper",save:"Save",saved:"Saved",less:"Less of this",share:"Share",
      of:"of",brief:"Brief",standard:"Standard",deep:"Deep",left:"left",next:"Next",
-     coming:"What's coming",comingSub:"Tap any story to jump there. The flow keeps going on its own.",
+     coming:"What's coming",comingSub:"Tap a story to play it. The flow carries on from there.",
      queued:"Queued to go deeper",savedT:"Saved",noQueue:"Tapping “Go deeper” on a story adds it here, without stopping what is playing.",
      noSaved:"Stories you save will show up here.",transcript:"Transcript",
      all:"All",today:"Today's stories",nowPlaying:"Now playing",driving:"Driving mode",
@@ -913,20 +970,18 @@ function buildWave(){
 
 function paintStage(){
   const st=curStory(); if(!st) return;
-  stage.dataset.cat=st.cat;
+  stage.dataset.cat=app.dataset.cat=st.cat;
   $("#ambImg").src="illustrations/"+st.art+".svg";
 
   if(beating){
     const nx=pending.length?STORIES[pending[0]]:STORIES[flow[(pos+1)%flow.length]];
-    $("#kCat").textContent=t("next");
-    $("#kPos").textContent=pending.length?t("deeper"):CATS[nx.cat][lang];
+    $("#kCat").textContent=t("next")+" · "+(pending.length?t("deeper"):CATS[nx.cat][lang]);
     $("#head").textContent=nx.h[lang];
     $("#sub").textContent=""; $("#srcName").textContent=nx.src; $("#srcTime").textContent="";
     $("#deeperBtn").classList.add("pulse");
   }else{
     $("#deeperBtn").classList.remove("pulse");
     $("#kCat").textContent=CATS[st.cat][lang]+(deepOnce?" · "+t("deep"):"");
-    $("#kPos").textContent=(pos+1)+" "+t("of")+" "+flow.length;
     $("#head").textContent=st.h[lang];
     $("#sub").textContent=st.s[lang];
     $("#srcName").textContent=st.src; $("#srcTime").textContent=st.time[lang];
@@ -935,7 +990,9 @@ function paintStage(){
   waveEl.classList.toggle("on",playing&&!beating);
   $("#playIcon").innerHTML=playing?'<rect x="6" y="5" width="4.4" height="14" rx="1.4"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.4"/>':'<path d="M8 5v14l11-7z"/>';
   $("#dPlayIcon").innerHTML=$("#playIcon").innerHTML;
-  $("#jumpPP").innerHTML=$("#playIcon").innerHTML;
+  $("#miniPPIcon").innerHTML=$("#playIcon").innerHTML;
+  $("#miniPP").setAttribute("aria-label",playing?t("pause"):t("play"));
+  $("#miniImg").src="illustrations/"+st.art+".svg";
   $("#playBtn").setAttribute("aria-label",playing?t("pause"):t("play"));
   $("#dPlayL").textContent=playing?t("pause"):t("play");
   $("#saveLbl").textContent=saved.has(curId())?t("saved"):t("save");
@@ -968,7 +1025,9 @@ function paintTick(){
   const f=Math.min(1,playedIn()/totalIn());
   const c=$("#prog").children[pos]; if(c) c.style.setProperty("--f",f.toFixed(3));
   $("#dFill").style.setProperty("--f",f.toFixed(3));
+  $("#miniBar").style.setProperty("--f",f.toFixed(3));
   $("#mLeft").textContent=fmt(leftTotal())+" "+t("left");
+  $("#mPos").textContent=(pos+1)+" "+t("of")+" "+flow.length;
   $("#dMeta").textContent=(pos+1)+" "+t("of")+" "+flow.length+" · "+fmt(leftTotal())+" "+t("left");
   const lit=Math.round(bars.length*f);
   bars.forEach((b,i)=>b.classList.toggle("lit",i<lit));
@@ -1028,9 +1087,10 @@ function row(id,i,showIdx){
     </button>
     <button class="plus" aria-label="${t("deeper")}">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
-  li_.querySelector(".txt").onclick=()=>{ const k=flow.indexOf(id);
-    if(k>=0) jumpTo(k); else { filter="all"; buildFlow(); jumpTo(flow.indexOf(id)) }
-    stage.scrollIntoView({behavior:"smooth"}); };
+  li_.querySelector(".txt").onclick=()=>{ let k=flow.indexOf(id);
+    if(k<0){ filter="all"; buildFlow(); renderFilters(); k=flow.indexOf(id) }
+    jumpTo(k); play(); renderRows();
+    /* stay in the list: the docked player shows the change */ };
   li_.querySelector(".plus").onclick=()=>queueDeeper(id);
   return li_;
 }
@@ -1058,8 +1118,7 @@ function renderAll(){
   document.documentElement.lang=lang;
   $("#langBtn").textContent=lang==="ta"?"EN":"தமிழ்";
   $("#deeperLbl").textContent=t("deeper"); $("#muteLbl").textContent=t("less");
-  $("#shareLbl").textContent=t("share"); $("#speedLbl").textContent=speed+"×";
-  $("#mSpeed").textContent=speed+"×";
+  $("#shareBtn").setAttribute("aria-label",t("share")); $("#speedLbl").textContent=speed+"×";
   $("#pTitle").textContent=t("coming"); $("#pSub").textContent=t("comingSub");
   $("#qTitle").textContent=t("queued"); $("#sTitle").textContent=t("savedT");
   $("#trTitle").textContent=t("transcript"); $("#cueLbl").textContent=t("today");
@@ -1084,6 +1143,31 @@ let tTimer=null;
 function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show");
   clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove("show"),3400) }
 
+/* ── the two views ─────────────────────────────────────────────
+   Tapping "Today's stories" sends the player down and brings the day
+   up over it; the docked player takes it back to full screen. */
+let view="player";
+function setView(v){
+  if(v===view) return;
+  view=v; app.dataset.view=v;
+  $("#cue").setAttribute("aria-expanded",String(v==="list"));
+  if(v==="list"){ renderRows(); $("#sbody").scrollTop=0;
+    setTimeout(()=>$("#sheetClose").focus({preventScroll:true}),460); }
+  else setTimeout(()=>$("#cue").focus({preventScroll:true}),460);
+}
+$("#cue").onclick=()=>setView("list");
+$("#sheetClose").onclick=()=>setView("player");
+$("#miniOpen").onclick=()=>setView("player");
+$("#miniPP").onclick=e=>{ e.stopPropagation(); toggle() };
+$("#skipLink").onclick=e=>{ e.preventDefault(); setView("list") };
+/* a downward flick on the sheet header closes it, as the handle suggests */
+(()=>{ let y0=null;
+  const h=$("#sheet").querySelector(".shead");
+  h.addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
+  h.addEventListener("touchmove",e=>{ if(y0!==null&&e.touches[0].clientY-y0>46){y0=null;setView("player")} },{passive:true});
+  h.addEventListener("touchend",()=>{y0=null},{passive:true});
+})();
+
 /* ── wiring ────────────────────────────────────────────────── */
 $("#playBtn").onclick=toggle;  $("#dPlay").onclick=toggle;
 $("#prevBtn").onclick=()=>{ playedIn()>4?seekBy(-1e9):jumpTo(pos-1) };
@@ -1099,7 +1183,7 @@ $("#muteTopic").onclick=()=>{ const c=curStory().cat; muted.add(c); persist();
   toast(t("muted")); buildFlow(); if(pos>=flow.length)pos=0; loadStory(); renderAll() };
 $("#speedBtn").onclick=()=>{ const S=[1,1.25,1.5,1.75,.75];
   speed=S[(S.indexOf(speed)+1)%S.length]; persist();
-  $("#speedLbl").textContent=speed+"×"; $("#mSpeed").textContent=speed+"×";
+  $("#speedLbl").textContent=speed+"×";
   if(playing&&usingSpeech) startLine() };
 $("#shareBtn").onclick=async()=>{ const st=curStory();
   const line=st.h[lang]+" — "+location.href;
@@ -1139,13 +1223,6 @@ function openDrive(o){ dEl.hidden=!o; dEl.classList.toggle("show",o);
 $("#driveBtn").onclick=()=>openDrive(true);
 $("#dClose").onclick=()=>openDrive(false);
 
-/* jump pill */
-const jump=$("#jump");
-new IntersectionObserver(([e])=>jump.classList.toggle("show",!e.isIntersecting&&playing||(!e.isIntersecting&&heard.size>0)),
-  {threshold:.12}).observe(stage);
-jump.onclick=e=>{ if(e.target.closest("#jumpPP")){toggle();return}
-  stage.scrollIntoView({behavior:"smooth"}) };
-$("#jumpPP").onclick=e=>{e.stopPropagation();toggle()};
 
 /* keyboard */
 addEventListener("keydown",e=>{
@@ -1159,7 +1236,9 @@ addEventListener("keydown",e=>{
   else if(k==="t"||k==="T"){openTr(!trEl.classList.contains("show"))}
   else if(k==="d"||k==="D"){openDrive(!dEl.classList.contains("show"))}
   else if(k==="Escape"){ if(dEl.classList.contains("show"))openDrive(false);
-    else if(trEl.classList.contains("show"))$("#trClose").click() }
+    else if(trEl.classList.contains("show"))$("#trClose").click();
+    else if(view==="list")setView("player") }
+  else if(k==="l"||k==="L"){ setView(view==="list"?"player":"list") }
 });
 
 /* media keys */

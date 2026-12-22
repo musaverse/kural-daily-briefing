@@ -29,8 +29,14 @@ not from taste. The short version:
 
 - **No sign-in wall.** A demo login between a listener and a 30-second bulletin is the
   single most expensive piece of friction in the product. Play works immediately.
-- **Five tabs → one page.** Player first, the day's queue below it, saved at the end.
-  No bottom tab bar, no "Your Library" block of three empty playlists above the fold.
+- **Five tabs → two states.** The player is the screen. Tapping "Today's stories"
+  sends it down and brings the day up over it as a sheet, with the player docked as a
+  bar at the bottom; picking a story plays it there without closing the list, and
+  tapping the docked bar takes the player back to full screen. Nothing scrolls past
+  the player, and there is no bottom tab bar or "Your Library" block of empty playlists.
+- **The steering row is one fixed line**, never a strip that scrolls out of reach:
+  the primary action keeps its words, Save and Less-of-this are icons, and playback
+  speed and Share moved up beside the waveform where they belong.
 - **No repeated illustrations as story covers.** The same five drawings reused across
   every card carried no information. They now drive a single blurred, duotoned ambient
   field behind the player, which changes colour with the story's category.
@@ -73,7 +79,7 @@ Categories carry their own accent colour, set in `:root` as `--accent` per `data
 ## Keyboard
 
 `space` play/pause · `←` `→` ∓15s · `↑` `↓` previous / next story ·
-`T` transcript · `D` driving mode · `Esc` close
+`T` transcript · `D` driving mode · `L` today's stories · `Esc` back
 
 ## Credits
 
