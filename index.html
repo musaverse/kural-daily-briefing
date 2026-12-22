@@ -295,6 +295,15 @@ html[lang="ta"] .row h3{line-height:1.55;font-size:16px}
 .fchip{flex:0 0 auto;height:38px;padding:0 15px;border-radius:19px;border:1px solid var(--line);
   background:transparent;font-size:14px;color:var(--ink-2);white-space:nowrap;transition:all .2s}
 .fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fchip.off{color:var(--ink-3);text-decoration:line-through;
+  text-decoration-thickness:1px;border-style:dashed;opacity:.8}
+.fchip.off:hover{color:var(--ink-2);text-decoration:none;border-style:solid}
+.fchip.sv{display:inline-flex;align-items:center;gap:7px;color:var(--ink);
+  border-color:color-mix(in srgb,var(--ink) 26%,transparent)}
+.fchip.sv svg{width:14px;height:14px;fill:currentColor}
+.fchip.sv b{font-family:var(--mono);font-size:11.5px;font-weight:500;opacity:.6}
+.fchip.sv[aria-pressed="true"]{color:var(--paper)}
+.fchip.sv[aria-pressed="true"] b{opacity:.75}
 
 .lib{margin-top:34px}
 .lib h2{font-size:19px;font-weight:600;margin:0 0 3px}
@@ -368,11 +377,15 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
 
 /* toast */
 .toast{position:fixed;left:50%;top:calc(var(--safe-t) + 8px);transform:translate(-50%,-14px);
-  z-index:95;background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:14px;
-  font-size:14px;max-width:min(86vw,330px);text-align:center;opacity:0;pointer-events:none;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  z-index:95;background:var(--ink);color:var(--paper);padding:11px 14px 11px 20px;border-radius:14px;
+  font-size:14px;max-width:min(92vw,420px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:6px;
   transition:opacity .3s,transform .3s var(--ease);box-shadow:0 12px 30px -10px rgba(0,0,0,.45);line-height:1.4}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:0 0 auto;padding:6px 12px;border-radius:9px;font-size:13.5px;font-weight:500;
+  color:var(--paper);background:rgba(255,255,255,.16);transition:background .2s}
+.toast button:hover{background:rgba(255,255,255,.28)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
 /* short screens (older Androids, landscape): the player still fits one view.
    The summary is spoken anyway, so it is the first thing to go. */
@@ -608,11 +621,6 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
     <ol class="rows" id="deepRows"></ol>
     <p class="empty" id="deepEmpty"></p>
   </div>
-  <div class="lib">
-    <h2 id="sTitle">Saved</h2>
-    <ol class="rows" id="savedRows"></ol>
-    <p class="empty" id="savedEmpty"></p>
-  </div>
 
   <p class="foot" id="foot"></p>
   </div>
@@ -661,7 +669,7 @@ html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span></div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
@@ -868,22 +876,22 @@ const T={
  ta:{deeper:"மேலும் விரிவாக",save:"சேமி",saved:"சேமிக்கப்பட்டது",less:"இது குறைவாக",share:"பகிர்",
      of:"/",brief:"சுருக்கம்",standard:"வழக்கமான",deep:"ஆழமாக",left:"மீதம்",next:"அடுத்து",
      coming:"அடுத்து வருபவை",comingSub:"ஒரு செய்தியைத் தொட்டால் அது ஒலிக்கும்; ஓட்டம் தொடரும்.",
-     queued:"ஆழமாகக் கேட்க வரிசையில்",savedT:"சேமித்தவை",noQueue:"ஒரு செய்தியில் “மேலும் விரிவாக” என்றால், அது இப்போது ஓடுவதை நிறுத்தாமல் இங்கே சேரும்.",
-     noSaved:"நீங்கள் சேமிக்கும் செய்திகள் இங்கே தோன்றும்.",transcript:"எழுத்து வடிவம்",
+     queued:"ஆழமாகக் கேட்க வரிசையில்",didSave:"சேமித்தது — பட்டியலில் “சேமித்தவை” என்பதைத் தொடவும்",savedSub:"நீங்கள் வைத்துக்கொண்ட செய்திகள். இவை தனி ஓட்டமாக ஒலிக்கும்.",didUnsave:"சேமிப்பிலிருந்து நீக்கப்பட்டது",savedT:"சேமித்தவை",noQueue:"ஒரு செய்தியில் “மேலும் விரிவாக” என்றால், அது இப்போது ஓடுவதை நிறுத்தாமல் இங்கே சேரும்.",
+     transcript:"எழுத்து வடிவம்",
      all:"எல்லாம்",today:"இன்றைய செய்திகள்",nowPlaying:"இப்போது ஒலிக்கிறது",driving:"ஓட்டுநர் முறை",
      play:"இயக்கு",pause:"நிறுத்து",prev:"முந்தையது",nextB:"அடுத்தது",min:"நிமிடம்",
      noVoice:"இந்த உலாவியில் தமிழ்க் குரல் இல்லை. ஓட்டம் அப்படியே தொடரும் — எழுத்து வடிவத்தைத் திறந்து படிக்கலாம்.",
-     copied:"இணைப்பு நகலெடுக்கப்பட்டது",muted:"சரி — இந்த வகை குறைவாகக் காட்டப்படும்",
+     copied:"இணைப்பு நகலெடுக்கப்பட்டது",muted:"குறைவாகக் காட்டப்படும்:",unmuted:"மீண்டும் சேர்க்கப்பட்டது:",undo:"திரும்பப் பெறு",unmuteHint:"மீண்டும் சேர்க்கத் தொடவும்",
      added:"வரிசையில் சேர்க்கப்பட்டது",end:"இன்றைய ஓட்டம் முடிந்தது"},
  en:{deeper:"Go deeper",save:"Save",saved:"Saved",less:"Less of this",share:"Share",
      of:"of",brief:"Brief",standard:"Standard",deep:"Deep",left:"left",next:"Next",
      coming:"What's coming",comingSub:"Tap a story to play it. The flow carries on from there.",
-     queued:"Queued to go deeper",savedT:"Saved",noQueue:"Tapping “Go deeper” on a story adds it here, without stopping what is playing.",
-     noSaved:"Stories you save will show up here.",transcript:"Transcript",
+     queued:"Queued to go deeper",didSave:"Saved — find it under Saved in the list",savedSub:"The stories you kept. They play as their own flow.",didUnsave:"Removed from Saved",savedT:"Saved",noQueue:"Tapping “Go deeper” on a story adds it here, without stopping what is playing.",
+     transcript:"Transcript",
      all:"All",today:"Today's stories",nowPlaying:"Now playing",driving:"Driving mode",
      play:"Play",pause:"Pause",prev:"Previous",nextB:"Next",min:"min",
      noVoice:"This browser has no Tamil voice. The flow keeps running — open the transcript to read along.",
-     copied:"Link copied",muted:"Noted — you'll see less of this",
+     copied:"Link copied",muted:"You'll see less of",unmuted:"Back in the day:",undo:"Undo",unmuteHint:"Tap to bring this topic back",
      added:"Added to the deeper queue",end:"That's the whole flow for today"}
 };
 const t=k=>T[lang][k];
@@ -918,9 +926,17 @@ const fmtMin=s=>Math.max(1,Math.round(s/60))+" "+t("min");
 /* ── the flow ──────────────────────────────────────────────── */
 let flow=[];
 function buildFlow(){
-  flow=STORIES.map((_,i)=>i).filter(i=>!muted.has(STORIES[i].cat));
-  if(filter!=="all") flow=flow.filter(i=>STORIES[i].cat===filter);
-  if(!flow.length) flow=STORIES.map((_,i)=>i);
+  /* Saved is a filter like any other, so saving a story gives you somewhere
+     to go and something to play, not just a shelf at the foot of the list. */
+  if(filter==="saved"){
+    flow=[...saved];
+    if(!flow.length) filter="all";
+  }
+  if(filter!=="saved"){
+    flow=STORIES.map((_,i)=>i).filter(i=>!muted.has(STORIES[i].cat));
+    if(filter!=="all") flow=flow.filter(i=>STORIES[i].cat===filter);
+    if(!flow.length) flow=STORIES.map((_,i)=>i);
+  }
   if(pos>=flow.length) pos=0;
 }
 
@@ -1190,17 +1206,26 @@ function renderRows(){
   const d=$("#deepRows"); d.innerHTML="";
   pending.forEach((id,i)=>d.appendChild(row(id,i,false)));
   $("#deepEmpty").textContent=pending.length?"":t("noQueue");
-  const s=$("#savedRows"); s.innerHTML="";
-  [...saved].forEach((id,i)=>s.appendChild(row(id,i,false)));
-  $("#savedEmpty").textContent=saved.size?"":t("noSaved");
 }
 function renderFilters(){
   const f=$("#filters"); f.innerHTML="";
+  if(saved.size){ const b=document.createElement("button");
+    b.className="fchip sv"; b.setAttribute("aria-pressed",String(filter==="saved"));
+    b.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg>'
+      +"<span></span><b></b>";
+    b.querySelector("span").textContent=t("savedT");
+    b.querySelector("b").textContent=saved.size;
+    b.onclick=()=>{ filter="saved"; pos=0; buildFlow(); loadStory(); renderAll() };
+    f.appendChild(b); }
   const cats=["all",...new Set(STORIES.map(s=>s.cat))];
   cats.forEach(c=>{ const b=document.createElement("button");
-    b.className="fchip"; b.textContent=c==="all"?t("all"):CATS[c][lang];
-    b.setAttribute("aria-pressed",String(filter===c));
-    b.onclick=()=>{ filter=c; pos=0; buildFlow(); loadStory(); renderAll() };
+    const off=muted.has(c);
+    b.className="fchip"+(off?" off":""); b.textContent=c==="all"?t("all"):CATS[c][lang];
+    b.setAttribute("aria-pressed",String(!off&&filter===c));
+    /* a muted topic keeps its chip, struck through, so the state is visible
+       and one tap undoes it */
+    if(off){ b.title=t("unmuteHint"); b.onclick=()=>unmute(c) }
+    else b.onclick=()=>{ filter=c; pos=0; buildFlow(); loadStory(); renderAll() };
     f.appendChild(b); });
 }
 function renderAll(){
@@ -1208,8 +1233,9 @@ function renderAll(){
   $("#langBtn").textContent=lang==="ta"?"EN":"தமிழ்";
   $("#deeperLbl").textContent=t("deeper"); $("#muteLbl").textContent=t("less");
   $("#shareBtn").setAttribute("aria-label",t("share")); $("#speedLbl").textContent=speed+"×";
-  $("#pTitle").textContent=t("coming"); $("#pSub").textContent=t("comingSub");
-  $("#qTitle").textContent=t("queued"); $("#sTitle").textContent=t("savedT");
+  $("#pTitle").textContent=filter==="saved"?t("savedT"):t("coming");
+  $("#pSub").textContent=filter==="saved"?t("savedSub"):t("comingSub");
+  $("#qTitle").textContent=t("queued");
   $("#trTitle").textContent=t("transcript"); $("#cueLbl").textContent=t("today");
   $("#jumpK").textContent=t("nowPlaying"); $("#dLbl").textContent=t("driving");
   $("#dPrevL").textContent=t("prev"); $("#dNextL").textContent=t("nextB");
@@ -1229,8 +1255,15 @@ function queueDeeper(id){
   pending.push(id); toast(t("added")); paintStage(); renderRows();
 }
 let tTimer=null;
-function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show");
-  clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove("show"),3400) }
+/* An action that cannot be undone needs the undo where the news of it
+   lands, not three screens away. */
+function toast(m,actionLabel,action){
+  const el=$("#toast"); $("#toastMsg").textContent=m;
+  const old=el.querySelector("button"); if(old) old.remove();
+  if(action){ const btn=document.createElement("button"); btn.textContent=actionLabel;
+    btn.onclick=()=>{ el.classList.remove("show"); action() }; el.appendChild(btn) }
+  el.classList.add("show");
+  clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove("show"),action?6500:3400) }
 
 /* ── the two views ─────────────────────────────────────────────
    Tapping "Today's stories" sends the player down and brings the day
@@ -1270,10 +1303,16 @@ $("#dPrev").onclick=$("#prevBtn").onclick;  $("#dNext").onclick=$("#nextBtn").on
 $("#b15").onclick=()=>seekBy(-15);  $("#f15").onclick=()=>seekBy(15);
 $("#deeperBtn").onclick=()=>queueDeeper();  $("#dDeep").onclick=()=>queueDeeper();
 
-$("#saveBtn").onclick=()=>{ const id=curId();
-  saved.has(id)?saved.delete(id):saved.add(id); persist(); paintStage(); renderRows() };
+$("#saveBtn").onclick=()=>{ const id=curId(), had=saved.has(id);
+  had?saved.delete(id):saved.add(id); persist();
+  toast(t(had?"didUnsave":"didSave"));
+  if(filter==="saved"){ buildFlow(); renderRows() }
+  paintStage(); renderFilters(); renderRows() };
 $("#muteTopic").onclick=()=>{ const c=curStory().cat; muted.add(c); persist();
-  toast(t("muted")); buildFlow(); if(pos>=flow.length)pos=0; loadStory(); renderAll() };
+  if(filter===c) filter="all";
+  buildFlow(); if(pos>=flow.length)pos=0; loadStory(); renderAll();
+  toast(t("muted")+" "+CATS[c][lang], t("undo"), ()=>unmute(c)) };
+function unmute(c){ muted.delete(c); persist(); buildFlow(); renderAll(); toast(t("unmuted")+" "+CATS[c][lang]) }
 $("#speedBtn").onclick=()=>{ const S=[1,1.25,1.5,1.75,.75];
   speed=S[(S.indexOf(speed)+1)%S.length]; persist();
   $("#speedLbl").textContent=speed+"×";

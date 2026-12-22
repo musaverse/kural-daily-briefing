@@ -54,6 +54,16 @@ along the top edge. Two habits, one piece of furniture.
 the docked bar while the list stays exactly where it was. Browsing and listening are
 not modes you switch between.
 
+**What you keep, you can find and play.** Saving a story says where it went, and a
+Saved chip appears at the head of the list with a count. Tap it and the list shows
+only what you kept — and plays it as its own flow, because a shelf you can only look
+at is a shelf you stop using.
+
+**Nothing you do is a trap.** Less of this takes a topic out of the day and offers Undo
+in the same breath. Miss that moment and the topic is still there in the filter row,
+struck through, one tap from coming back. No setting is reachable only by clearing your
+browser.
+
 **Read along whenever you want.** The headline lights as it is read, each line appears
 as it is spoken, and the full transcript is one tap away — a side panel on a desktop,
 closed by default everywhere, because text offered unasked becomes text to dismiss.
@@ -68,8 +78,8 @@ story or your position inside it.
 keeps running and a quiet line points to the transcript. No dead end, and no instruction
 to go and install a different browser.
 
-**It remembers.** Language, depth, speed, saved stories and muted topics persist between
-visits, so the app you return to is the one you left.
+**It remembers.** Language, depth, speed, saved stories and quietened topics persist
+between visits, so the app you return to is the one you left.
 
 ## Why it is shaped this way
 
@@ -82,6 +92,7 @@ Every decision above answers to published work on audio news interfaces, not to 
 | Deliberate **silences and an explicit invitation** raised the share of listeners who interacted from **55% to 85%**.<br><sub>ibid.</sub> | **The beat between stories**, with every control live and nothing covering the screen. |
 | **Push-to-talk, not always-listening** — continuous monitoring is a privacy problem, and a microphone picks up the programme's own voice.<br><sub>ibid.</sub> | **Driving mode needs no microphone.** Four buttons, not a listening orb. |
 | Voice-steered **aural flows halve the time spent looking at the screen**, at the same usability and cognitive effort.<br><sub>Olaosebikan et al., *Semi-aural Interfaces*, n=20</sub> | **The app opens on the player**, with the day's list a step away rather than the first thing you meet. |
+| An action with **no visible state and no way back** is the classic destructive-by-accident case; undo belongs with the action, not in a settings screen.<br><sub>Nielsen heuristics: user control and freedom; visibility of system status</sub> | **Muting offers Undo in the toast**, and the muted topic keeps a struck-through chip that restores it. **Saving surfaces a counted chip** at the head of the list. |
 | Hybrid **audio + synced text** lowers cognitive load. | **The lit headline, the live line and the transcript**, in sync with the voice. |
 | Single glance off the road **≤ 2s**, total eyes-off-road **≤ 12s** <sub>(NHTSA visual-manual guidelines)</sub>; "limit controls and content to what's relevant in the car" <sub>(Apple CarPlay HIG)</sub> | **Driving mode: four targets, each ≥ 96px tall**, no scrolling, headline clamped to three lines. |
 
