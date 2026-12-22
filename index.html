@@ -1,905 +1,1178 @@
-<!DOCTYPE html>
-<html lang="ta" data-theme="light">
+<!doctype html>
+<html lang="ta">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5ede3">
-<title>KURAL — Tamil Voice News</title>
-<meta name="claude:search" content="KURAL is a futuristic, audio-first Tamil Nadu news app with five sections — Home, Newspaper, Audio, Saved, Profile. Its centrepiece is an advanced player that plays a continuous news 'flow': an interactive waveform you drag to scrub, skip 15s, playback speed, a live synced transcript that highlights each line as it is read, chapters you jump between, and steering like 'tell me more'. Typeset in Anek Tamil for easy screen reading, with Tamil and English. Looks like a sleek instrument-panel audio player crossed with an editorial news reader.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<title>KURAL — குரல் · Tamil voice news you steer</title>
+<meta name="description" content="Tamil Nadu news as one continuous, steerable audio flow. Press play once; go deeper on anything without losing your place.">
+<meta name="theme-color" content="#12100F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2410C'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='12.5' y='9' width='3' height='14' rx='1.5'/%3E%3Crect x='18' y='11' width='3' height='10' rx='1.5'/%3E%3Crect x='23.5' y='14' width='3' height='4' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@300..800&family=Anek+Tamil:wght@300..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@300..700&family=Anek+Tamil:wght@300..700&display=swap" rel="stylesheet">
 <style>
-/* Palette lifted from the original KURAL site: warm cream, brick red, teal, gold — plus the indigo + orange of its illustrations. */
+/* ─────────────────────────────────────────────────────────────
+   KURAL — tokens
+   One accent per category. Two surfaces: STAGE (dark, immersive,
+   for listening) and PAPER (light, for choosing). Nothing else.
+   ───────────────────────────────────────────────────────────── */
 :root{
-  color-scheme: light;
-  --ink:#f5ede3; --ink-2:#fbf5ec; --card:#fffaf3; --card-2:#f4e3d8; --glass:rgba(255,250,243,.84);
-  --line:rgba(78,55,38,.14); --line-2:rgba(78,55,38,.26);
-  --fg:#211b16; --fg-dim:#4d4137; --fg-mut:#6f6054;
-  --indigo:#5b5faa; --orange:#e5733a; --paper:#f7ecdd;
-  --accent:#b43a18; --accent-ink:#ffffff; --accent-soft:rgba(180,58,24,.10);
-  --shadow:0 16px 40px rgba(69,47,31,.14); --mesh-op:.4; --scan-c:#4e3726; --scan-op:.035;
-  --ca-politics:#5b5faa;   --ci-politics:#ffffff;
-  --ca-government:#0f766e; --ci-government:#ffffff;
-  --ca-crime:#b43a18;      --ci-crime:#ffffff;
-  --ca-weather:#3a7ca5;    --ci-weather:#ffffff;
-  --ca-education:#9b6a28;  --ci-education:#ffffff;
-  --ca-transport:#e5733a;  --ci-transport:#2a1208;
-  --ca-local:#4f7442;      --ci-local:#ffffff;
-  --r-lg:24px; --r:18px; --r-sm:13px;
-  --font-ui:"Anek Latin",system-ui,-apple-system,sans-serif;
-  --font-ta:"Anek Tamil","Latha",sans-serif;
-  --font-mono:"Space Mono",ui-monospace,monospace;
-  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-  --nav-h:66px;
+  --paper:#FBF6F0; --paper-2:#F3EAE1; --line:#E3D6C9;
+  --ink:#191411; --ink-2:#6B5B50; --ink-3:#9C8878;
+  --stage:#12100F; --stage-2:#1C1816; --stage-ink:#F7F1EA; --stage-ink-2:#A79A8F;
+  --brick:#C2410C; --teal:#0F766E; --gold:#B45309; --indigo:#4338CA;
+  --green:#15803D; --blue:#1D4ED8; --plum:#9D174D;
+  --accent:var(--brick); --accent-soft:#F0D3C2;
+  --r:18px; --r-lg:28px;
+  --ff:"Anek Latin","Anek Tamil",system-ui,-apple-system,sans-serif;
+  --ff-ta:"Anek Tamil","Anek Latin",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
 }
-:root[data-theme="dark"]{
-  color-scheme: dark;
-  --ink:#16120f; --ink-2:#1e1914; --card:#252019; --card-2:#2e2720; --glass:rgba(37,32,25,.76);
-  --line:rgba(255,238,220,.10); --line-2:rgba(255,238,220,.18);
-  --fg:#f7eee3; --fg-dim:#cfc1b1; --fg-mut:#9b8b7a;
-  --indigo:#9a9ef0; --orange:#ff9a63;
-  --accent:#f08a5d; --accent-ink:#2b1204; --accent-soft:rgba(240,138,93,.14);
-  --shadow:0 24px 70px rgba(0,0,0,.5); --mesh-op:.4; --scan-c:#ffffff; --scan-op:.04;
-  --ca-politics:#9ea2f0;   --ci-politics:#14152e;
-  --ca-government:#4fc3b7; --ci-government:#04201d;
-  --ca-crime:#ff8a63;      --ci-crime:#2b0e05;
-  --ca-weather:#6cb6e0;    --ci-weather:#07202e;
-  --ca-education:#e6b04f;  --ci-education:#2a1b03;
-  --ca-transport:#ff9a63;  --ci-transport:#2b1204;
-  --ca-local:#8fcf7e;      --ci-local:#0e2308;
+html[lang="ta"]{ --ff:"Anek Tamil","Anek Latin",system-ui,sans-serif; }
+[data-cat="politics"]   {--accent:var(--indigo);}
+[data-cat="government"] {--accent:var(--teal);}
+[data-cat="crime"]      {--accent:var(--brick);}
+[data-cat="weather"]    {--accent:var(--blue);}
+[data-cat="education"]  {--accent:var(--gold);}
+[data-cat="transport"]  {--accent:#C2410C;}
+[data-cat="local"]      {--accent:var(--green);}
+[data-cat="business"]   {--accent:var(--plum);}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+html{background:var(--stage)}
+body{
+  font-family:var(--ff); background:var(--paper); color:var(--ink);
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:var(--font-ui);background:var(--ink);color:var(--fg);overflow:hidden;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-::-webkit-scrollbar{width:0;height:0}
-.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;top:-100px;left:12px;z-index:999;background:var(--ink);color:var(--paper);
+  padding:12px 18px;border-radius:12px;transition:top .2s}
+.skip:focus{top:calc(12px + var(--safe-t))}
 
-#shell{position:fixed;inset:0;display:flex;flex-direction:column}
-.view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 20px)}
-.view.hidden{display:none}
-.wrap{max-width:920px;margin:0 auto;padding:0 18px}
-
-/* ---------- App bar ---------- */
-.appbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:calc(12px + var(--safe-t)) 18px 12px;background:linear-gradient(180deg,var(--ink) 60%,transparent);backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.12em;font-size:15px}
-.brand .mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:800}
-.brand small{color:var(--fg-mut);font-weight:400;letter-spacing:.14em;font-family:var(--font-mono);font-size:11px}
-.ab-right{display:flex;align-items:center;gap:8px}
-.lang{display:flex;background:color-mix(in oklab,var(--fg) 7%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px}
-.lang button{min-width:42px;height:34px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:600;color:var(--fg-mut)}
-.lang button.on{background:var(--fg);color:var(--ink)}
-.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--fg-dim);transition:.18s}
-.icon-btn:hover{background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--fg)}
-.icon-btn svg{width:21px;height:21px}
-.avatar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;background:linear-gradient(140deg,var(--accent),var(--indigo));color:#fff}
-
-/* ---------- Headings ---------- */
-.greet{font-family:var(--font-ta);font-weight:700;font-size:clamp(27px,6vw,40px);line-height:1.1;letter-spacing:-.01em;margin:6px 0 3px;text-wrap:balance}
-#shell[data-lang="en"] .greet{font-family:var(--font-ui)}
-.sub-dim{color:var(--fg-mut);font-size:14px;font-family:var(--font-mono)}
-.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px}
-.sec-h h2{font-family:var(--font-ta);font-weight:700;font-size:21px;letter-spacing:-.01em}
-#shell[data-lang="en"] .sec-h h2{font-family:var(--font-ui)}
-.sec-h .more{font-size:13px;color:var(--accent);font-weight:700;display:inline-flex;align-items:center;gap:6px}
-.sec-h .more svg{width:16px;height:16px}
-
-/* ---------- Topic chips ---------- */
-.chips{display:flex;gap:9px;overflow-x:auto;padding:4px 18px;margin:0 -18px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:12px;
-  border:1px solid var(--line-2);background:color-mix(in oklab,var(--fg) 4%,transparent);font-weight:600;font-size:14px;color:var(--fg-dim);transition:.16s}
-.chip:hover{color:var(--fg)} .chip .sw{width:8px;height:8px;border-radius:3px}
-.chip.on{color:var(--accent-ink);background:var(--accent);border-color:transparent}
-.chip.on .sw{background:var(--accent-ink)!important}
-
-/* ---------- Flow hero ---------- */
-.hero{position:relative;overflow:hidden;border-radius:var(--r-lg);border:1px solid var(--line-2);margin-top:16px;background:var(--card);box-shadow:var(--shadow)}
-.hero .mesh{position:absolute;inset:-30%;z-index:0;opacity:var(--mesh-op);filter:blur(44px) saturate(125%);
-  background:radial-gradient(42% 42% at 22% 28%, color-mix(in oklab,var(--accent) 70%,transparent),transparent 70%),
-    radial-gradient(44% 44% at 84% 18%, color-mix(in oklab,var(--indigo) 46%,transparent),transparent 72%),
-    radial-gradient(60% 60% at 70% 96%, color-mix(in oklab,var(--accent) 56%,transparent),transparent 72%);
-  animation:drift 28s ease-in-out infinite alternate}
-.hero .scan{position:absolute;inset:0;z-index:0;opacity:var(--scan-op);pointer-events:none;
-  background:repeating-linear-gradient(180deg,transparent 0 2px,var(--scan-c) 2px 3px)}
-@keyframes drift{0%{transform:translate3d(0,0,0) rotate(0) scale(1.05)}100%{transform:translate3d(2%,-3%,0) rotate(8deg) scale(1.2)}}
-.hero-art{position:relative;z-index:1;height:150px}
-.hero-art img{position:absolute;display:block;object-fit:cover;background:var(--paper)}
-.hero-art .a1,.hero-art .a2{display:none}
-.hero-art .a3{inset:0;width:100%;height:100%;object-position:50% 62%}
-.hero .in{position:relative;z-index:1;padding:22px}
-@media (min-width:720px){
-  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
-  .hero .in{grid-column:1;grid-row:1}
-  .hero-art{grid-column:2;grid-row:1;height:auto;min-height:340px}
-  .hero-art img{border-radius:16px;border:4px solid #fffaf3;box-shadow:0 14px 34px rgba(40,26,16,.28)}
-  .hero-art .a1,.hero-art .a2{display:block}
-  .hero-art .a1{left:1%;top:10%;width:56%;aspect-ratio:16/10;transform:rotate(-6deg)}
-  .hero-art .a2{right:3%;top:5%;width:54%;aspect-ratio:16/10;transform:rotate(5deg)}
-  .hero-art .a3{inset:auto;left:21%;bottom:7%;width:62%;height:auto;aspect-ratio:16/10;transform:rotate(-1.5deg);object-position:50% 50%}
+/* ── STAGE ─────────────────────────────────────────────────── */
+.stage{
+  position:relative; min-height:100dvh; background:var(--stage); color:var(--stage-ink);
+  display:flex; flex-direction:column; overflow:hidden;
+  padding:calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 18px);
 }
-.hero .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.hero .live{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--fg)}
-.hero .live i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:blink 2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.hero h1{font-family:var(--font-ta);font-weight:700;font-size:clamp(24px,5.2vw,34px);line-height:1.16;letter-spacing:-.01em;margin-bottom:10px;max-width:17ch;text-wrap:balance}
-#shell[data-lang="en"] .hero h1{font-family:var(--font-ui);line-height:1.08}
-.hero p{color:var(--fg-dim);font-size:14.5px;margin-bottom:18px;max-width:42ch;line-height:1.5}
-.hero .wave-strip{height:40px;margin-bottom:18px}
-.hero .cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.btn-primary{display:inline-flex;align-items:center;gap:11px;height:54px;padding:0 26px;border-radius:999px;background:var(--fg);color:var(--ink);font-weight:700;font-size:15px;box-shadow:var(--shadow);transition:transform .15s}
-.btn-primary:hover{transform:translateY(-2px)} .btn-primary svg{width:22px;height:22px}
-.hero .meta-pills{display:flex;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--fg-mut)}
+/* ambient art: blurred, duotoned to the accent, drifting */
+.amb{position:absolute;inset:-18%;z-index:0;pointer-events:none;opacity:.42;
+  transition:opacity .9s var(--ease)}
+.amb img{width:100%;height:100%;object-fit:cover;filter:blur(56px) saturate(1.5);
+  transform:scale(1.25); animation:drift 46s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.25) translate3d(-3%,-2%,0)}
+                 to{transform:scale(1.45) translate3d(3%,2%,0)}}
+.amb::after{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(95% 55% at 50% 4%, color-mix(in srgb,var(--accent) 48%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb,var(--stage) 45%,transparent) 0%, transparent 22%,
+                    color-mix(in srgb,var(--stage) 72%,transparent) 54%, var(--stage) 84%);}
+.stage > *:not(.amb){position:relative;z-index:1}
 
-/* ---------- Feature / cards ---------- */
-.feature{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
-.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.cover{position:relative;height:186px;overflow:hidden;background:var(--paper)}
-.cover .cat{position:absolute;top:12px;left:12px;z-index:2}
-.cover .dur{z-index:2;position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--font-mono);font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;backdrop-filter:blur(4px)}
-.cat-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:9px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent)}
-.feature .body{padding:18px 20px 20px}
-.feature h3{font-family:var(--font-ta);font-weight:700;font-size:clamp(20px,3.6vw,25px);line-height:1.22;margin-bottom:10px;text-wrap:balance}
-#shell[data-lang="en"] .feature h3{font-family:var(--font-ui);line-height:1.14}
-.feature .exc{font-family:var(--font-ta);font-weight:400;color:var(--fg-dim);font-size:15.5px;line-height:1.55;margin-bottom:16px;max-width:58ch}
-#shell[data-lang="en"] .feature .exc{font-family:var(--font-ui)}
-.feature .meta{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--fg-mut);margin-bottom:16px}
-.feature .meta b{color:var(--fg);font-weight:700}
-.row-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 18px;border-radius:14px;font-weight:600;font-size:14px;transition:.16s}
-.btn-accent{background:var(--accent);color:var(--accent-ink)} .btn-accent:hover{filter:brightness(1.07)}
-.btn-ghost{border:1px solid var(--line-2);color:var(--fg)} .btn-ghost:hover{background:color-mix(in oklab,var(--fg) 8%,transparent)}
-.btn svg{width:18px;height:18px}
-.icon-pill{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--fg-dim);transition:.16s}
-.icon-pill:hover{background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--fg)}
-.icon-pill.on{color:var(--accent-ink);background:var(--accent);border-color:transparent}
-.icon-pill.on.heart{background:#ff5d7e;color:#fff} .icon-pill svg{width:20px;height:20px}
+/* header */
+.top{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mark{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.16em;font-size:13px;
+  text-transform:uppercase;color:var(--stage-ink)}
+.mark i{display:block;width:26px;height:26px;border-radius:8px;background:var(--brick);
+  position:relative;flex:0 0 auto}
+.mark i::before{content:"";position:absolute;inset:0;background:#fff;
+  -webkit-mask:var(--wavemask) center/16px 12px no-repeat; mask:var(--wavemask) center/16px 12px no-repeat}
+.top .sp{flex:1}
+.ibtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.09);color:var(--stage-ink);
+  transition:background .2s,transform .2s}
+.ibtn:hover{background:rgba(255,255,255,.17)}
+.ibtn:active{transform:scale(.93)}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.lang{width:auto;padding:0 15px;border-radius:21px;font-size:14px;font-weight:500;letter-spacing:.02em}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card);transition:transform .16s,border-color .16s;cursor:pointer}
-.card:hover{transform:translateY(-3px);border-color:var(--line-2)}
-.card .cv{height:128px;position:relative;overflow:hidden;background:var(--paper);border-bottom:1px solid var(--line)}
-.card .cv .cat{position:absolute;top:10px;left:10px;z-index:2}
-.card .cd{padding:13px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
-.card .cd h4{font-family:var(--font-ta);font-weight:600;font-size:15.5px;line-height:1.3;color:var(--fg);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#shell[data-lang="en"] .card .cd h4{font-family:var(--font-ui)}
-.card .cd .m{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--fg-mut)}
-.card .cd .m .play{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);transition:.16s}
-.card .cd .m .play:hover{background:var(--accent);color:var(--accent-ink)} .card .cd .m .play svg{width:16px;height:16px;margin-left:1px}
+/* now playing */
+.np{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;
+  padding:30px 0 4px;min-height:0;overflow:hidden}
+.kicker{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--stage-ink-2);margin-bottom:12px}
+.kicker b{color:var(--accent);filter:brightness(1.55);font-weight:600}
+.kicker .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5}
+h1.head{
+  margin:0; font-weight:500; letter-spacing:-.015em; line-height:1.17;
+  font-size:clamp(25px,6.1vw,40px); color:rgba(247,241,234,.8);
+  transition:color .5s var(--ease),text-shadow .5s var(--ease);
+  text-wrap:balance; max-width:19ch;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+html[lang="ta"] h1.head{line-height:1.3;font-size:clamp(22px,5.4vw,36px);font-weight:500}
+h1.head.reading{color:#fff;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 45%,transparent)}
+.sub{margin:12px 0 0;color:var(--stage-ink-2);font-size:16.5px;line-height:1.55;max-width:34ch;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.liveline{margin:18px 0 0;font-size:19px;line-height:1.6;color:var(--stage-ink);
+  max-width:30ch;opacity:0;transform:translateY(6px);transition:opacity .45s var(--ease),transform .45s var(--ease);
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+html[lang="ta"] .liveline{line-height:1.8;font-size:18px}
+.liveline.in{opacity:.94;transform:none}
+.liveline.q{font-weight:500}
+.liveline.q::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--accent);filter:brightness(1.6);margin-right:10px;vertical-align:.2em}
+.srcline{margin-top:12px;font-size:13.5px;color:var(--stage-ink-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.srcline a{color:var(--stage-ink-2);text-underline-offset:3px}
+.silent{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:12.5px;line-height:1.45;
+  color:var(--stage-ink-2);max-width:40ch}
+.silent svg{width:15px;height:15px;flex:0 0 auto;margin-top:1px;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round}
 
-/* audio rows */
-.alist{display:flex;flex-direction:column;gap:3px;margin-top:4px}
-.arow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);transition:background .14s;cursor:pointer}
-.arow:hover{background:color-mix(in oklab,var(--fg) 5%,transparent)}
-.arow.playing{background:var(--accent-soft)}
-.arow .n{width:24px;text-align:center;font-family:var(--font-mono);color:var(--fg-mut);font-size:12px;font-weight:700}
-.arow.playing .n{color:var(--accent)}
-.thumb{width:68px;height:50px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--paper)}
-.arow .tx{flex:1;min-width:0}
-.arow .tx .h{font-family:var(--font-ta);font-size:15.5px;color:var(--fg);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#shell[data-lang="en"] .arow .tx .h{font-family:var(--font-ui)}
-.arow .tx .m{font-family:var(--font-mono);font-size:11px;color:var(--fg-mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arow .pbtn{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;border:1px solid var(--line-2);color:var(--fg);transition:.14s}
-.arow .pbtn:hover{background:color-mix(in oklab,var(--fg) 8%,transparent)} .arow.playing .pbtn{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.arow .pbtn svg{width:19px;height:19px}
+/* waveform */
+.wave{display:flex;align-items:center;justify-content:flex-start;gap:3px;height:40px;margin:auto 0 14px;
+  padding-top:18px;flex:0 0 auto;overflow:hidden}
+.wave b{display:block;width:3px;border-radius:2px;background:var(--stage-ink);opacity:.22;
+  transition:opacity .3s, background .5s; will-change:transform}
+.wave.on b{animation:bar 1s ease-in-out infinite alternate}
+.wave b.lit{opacity:1;background:var(--accent);filter:brightness(1.5)}
+.wave.voice-q b.lit{background:var(--stage-ink);filter:none;opacity:.85}
+@keyframes bar{from{transform:scaleY(.42)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){
+  .wave.on b{animation:none}
+  .amb img{animation:none}
+  *{scroll-behavior:auto!important}
+}
 
-/* profile */
-.prof-card{border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);padding:22px;margin-top:16px}
-.prof-top{display:flex;align-items:center;gap:16px;margin-bottom:8px}
-.prof-top .av{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:24px;background:linear-gradient(140deg,var(--accent),var(--indigo));color:#fff}
-.prof-top .nm{font-family:var(--font-ta);font-weight:700;font-size:23px}
-.prof-top .ph{color:var(--fg-mut);font-family:var(--font-mono);font-size:13px;margin-top:2px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
-.stat{text-align:center;padding:16px 8px;border-radius:var(--r);background:color-mix(in oklab,var(--fg) 5%,transparent);border:1px solid var(--line)}
-.stat .v{font-family:var(--font-mono);font-weight:700;font-size:26px;color:var(--fg)}
-.stat .k{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-mut);margin-top:4px}
-.prow{display:flex;align-items:center;gap:14px;width:100%;padding:16px 4px;border-bottom:1px solid var(--line);text-align:left}
-.prow:last-child{border-bottom:0}
-.prow .pi{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent)}
-.prow .pi svg{width:20px;height:20px}
-.prow .pl{flex:1;min-width:0}
-.prow .pl .t{display:block;font-weight:600;font-size:15px} .prow .pl .d{display:block;font-size:12.5px;color:var(--fg-mut);margin-top:2px}
-.prow .chev{color:var(--fg-mut)}
-.seg{display:flex;background:color-mix(in oklab,var(--fg) 7%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--fg-mut)}
-.seg button.on{background:var(--fg);color:var(--ink)}
+/* progress — one segment per story in the flow */
+.prog{display:flex;gap:3px;margin:8px 0 10px;height:4px;align-items:stretch}
+.prog i{flex:1;border-radius:3px;background:rgba(255,255,255,.17);overflow:hidden;cursor:pointer;
+  position:relative;min-width:4px}
+.prog i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--f,0));
+  background:var(--stage-ink);transition:transform .25s linear;border-radius:3px}
+.prog i.done::after{transform:scaleX(1);background:rgba(255,255,255,.5)}
+.prog i.cur::after{background:var(--accent);filter:brightness(1.6)}
+.prog i::before{content:"";position:absolute;inset:-11px -1px}
+.meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;
+  letter-spacing:.04em;color:var(--stage-ink-2);margin-bottom:12px}
 
-/* nav */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);display:flex;border-top:1px solid var(--line);background:color-mix(in oklab,var(--ink) 84%,transparent);backdrop-filter:blur(18px)}
-.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--fg-mut);font-family:var(--font-mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;transition:color .14s}
-.nav button svg{width:23px;height:23px;transition:transform .14s}
-.nav button.on{color:var(--accent)} .nav button.on svg{transform:translateY(-1px)}
-
-/* mini player */
-.mini{position:fixed;left:10px;right:10px;bottom:calc(var(--nav-h) + var(--safe-b) + 8px);z-index:29;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line-2);backdrop-filter:blur(20px);box-shadow:0 16px 48px rgba(0,0,0,.4);transform:translateY(170%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.mini.show{transform:none}
-.mini .mp{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)} .mini .mp svg{width:20px;height:20px}
-.mini .mt{flex:1;min-width:0;text-align:left}
-.mini .mt .h{font-family:var(--font-ta);font-size:13.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#shell[data-lang="en"] .mini .mt .h{font-family:var(--font-ui)}
-.mini .mt .pbar{height:3px;border-radius:3px;background:color-mix(in oklab,var(--fg) 14%,transparent);margin-top:6px;overflow:hidden}
-.mini .mt .pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
-.mini .mx{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;color:var(--fg-mut)}
-.mini .mx:hover{background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--fg)} .mini .mx svg{width:18px;height:18px}
-
-/* ================= PLAYER (flow) ================= */
-.player{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--ink);transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.player.show{transform:none}
-.player .pbg{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.player .pbg .mesh{position:absolute;inset:-30%;opacity:var(--mesh-op);filter:blur(46px) saturate(120%);
-  background:radial-gradient(42% 42% at 24% 24%, color-mix(in oklab,var(--accent) 62%,transparent),transparent 70%),
-    radial-gradient(40% 40% at 82% 20%, color-mix(in oklab,var(--indigo) 40%,transparent),transparent 70%),
-    radial-gradient(60% 60% at 66% 92%, color-mix(in oklab,var(--accent) 50%,transparent),transparent 72%);
-  animation:drift 30s ease-in-out infinite alternate}
-.player .pbg .scan{position:absolute;inset:0;opacity:var(--scan-op);background:repeating-linear-gradient(180deg,transparent 0 2px,var(--scan-c) 2px 3px)}
-.player .pbg .veil{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in oklab,var(--ink) 34%,transparent),color-mix(in oklab,var(--ink) 64%,transparent) 44%,var(--ink))}
-.ptop{display:flex;flex-direction:column;gap:11px;padding:calc(12px + var(--safe-t)) 20px 4px}
-.chapters{display:flex;gap:4px}
-.cap{flex:1;height:4px;border-radius:4px;background:color-mix(in oklab,var(--fg) 15%,transparent);overflow:hidden;cursor:pointer}
-.cap i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px}
-.cap.done i{width:100%}
-.ptopbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ptopbar .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-mut)}
-.pstage{flex:1;display:flex;flex-direction:column;min-height:0}
-.part{flex:1 1 0;min-height:0;margin:10px 20px 16px;border-radius:22px;overflow:hidden;position:relative;border:1px solid var(--line-2);box-shadow:var(--shadow);background:var(--paper)}
-.pcontent{flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 6px;min-width:0}
-@media (max-height:760px){ .part{display:none} .transcript{max-height:15vh} .phead{font-size:clamp(22px,5vw,30px)} }
-.pkick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.psrc{font-family:var(--font-mono);font-size:11.5px;color:var(--fg-dim)} .psrc b{color:var(--fg)}
-.phead{font-family:var(--font-ta);font-weight:700;line-height:1.14;letter-spacing:-.01em;font-size:clamp(22px,5.2vw,42px);text-wrap:balance;margin-bottom:12px}
-#shell[data-lang="en"] .phead{font-family:var(--font-ui);line-height:1.08}
-/* transcript */
-.transcript{max-height:17vh;overflow-y:auto;margin-bottom:12px;mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
-.transcript p{font-family:var(--font-ta);font-size:clamp(15px,2.5vw,18px);line-height:1.6;color:var(--fg-mut);margin:0 0 7px;transition:color .25s,opacity .25s;opacity:.5}
-#shell[data-lang="en"] .transcript p{font-family:var(--font-ui)}
-.transcript p.on{color:var(--fg);opacity:1}
-.transcript p.past{opacity:.38}
-/* waveform scrubber */
-.scrub{position:relative;height:48px;display:flex;align-items:center;gap:2px;margin-bottom:6px;cursor:pointer;touch-action:none}
-.scrub .wb{flex:1;border-radius:3px;background:color-mix(in oklab,var(--fg) 20%,transparent);transition:background .1s;min-width:0}
-.scrub .wb.on{background:var(--accent)}
-.scrub .play-head{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);border-radius:2px;box-shadow:0 0 10px var(--accent);pointer-events:none}
-.ptime{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:11.5px;color:var(--fg-mut);margin-bottom:12px}
-.ptime .rem{color:var(--accent)}
 /* transport */
-.transport{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px}
-.tbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--fg-dim);border:1px solid var(--line);background:color-mix(in oklab,var(--fg) 4%,transparent);transition:.16s;position:relative}
-.tbtn:hover{color:var(--fg);background:color-mix(in oklab,var(--fg) 9%,transparent)} .tbtn svg{width:22px;height:22px}
-.tbtn .s15{position:absolute;font-family:var(--font-mono);font-size:8px;font-weight:700;color:var(--fg-mut)}
-.pbig{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--ink);box-shadow:0 10px 40px color-mix(in oklab,var(--accent) 50%,transparent);transition:transform .14s;position:relative}
-.pbig:hover{transform:scale(1.04)} .pbig svg{width:30px;height:30px;margin-left:2px} .pbig.playing svg{margin-left:0}
-.pbig.playing::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid color-mix(in oklab,var(--accent) 60%,transparent);animation:halo 2.4s ease-out infinite}
-@keyframes halo{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
-.speed{min-width:52px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line-2);font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--fg)}
-.speed:hover{background:color-mix(in oklab,var(--fg) 8%,transparent)}
-/* steering */
-.steer{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:4px}
+.transport{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tbtn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:var(--stage-ink);
+  background:rgba(255,255,255,.08);transition:background .2s,transform .18s}
+.tbtn:hover{background:rgba(255,255,255,.16)} .tbtn:active{transform:scale(.92)}
+.tbtn svg{width:23px;height:23px;fill:currentColor}
+.tbtn.nudge svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.play{width:72px;height:72px;border-radius:50%;background:var(--stage-ink);color:var(--stage);
+  display:grid;place-items:center;transition:transform .18s var(--ease),box-shadow .4s;
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+.play:hover{transform:scale(1.045)} .play:active{transform:scale(.95)}
+.play svg{width:31px;height:31px;fill:currentColor}
+.stage.playing .play{box-shadow:0 0 44px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+
+/* steering — the research bit: never interrupts the flow */
+.steer{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+  margin:0 -20px;padding-inline:20px}
 .steer::-webkit-scrollbar{display:none}
-.scap{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line-2);background:color-mix(in oklab,var(--fg) 4%,transparent);font-weight:600;font-size:13.5px;color:var(--fg-dim);transition:.16s}
-.scap:hover{color:var(--fg);background:color-mix(in oklab,var(--fg) 9%,transparent)} .scap svg{width:17px;height:17px}
-.scap.on{color:var(--accent-ink);background:var(--accent);border-color:transparent}
-.scap.on.heart{background:#ff5d7e;color:#fff}
-.pbottom{padding:10px 20px calc(14px + var(--safe-b));display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
-.pupnext{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
-.pupnext .n{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-mut)}
-.pupnext .t{display:block;font-family:var(--font-ta);font-size:13.5px;color:var(--fg-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;margin-top:2px}
-#shell[data-lang="en"] .pupnext .t{font-family:var(--font-ui)}
-.pupnext .av{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)} .pupnext .av svg{width:18px;height:18px}
-.qbtn{display:flex;align-items:center;gap:8px;height:48px;padding:0 15px;border-radius:14px;background:color-mix(in oklab,var(--fg) 6%,transparent);border:1px solid var(--line);font-family:var(--font-mono);font-weight:700;font-size:12px}
-.qbtn b{color:var(--accent)} .qbtn svg{width:17px;height:17px;color:var(--fg-dim)}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 17px;
+  border-radius:22px;background:rgba(255,255,255,.1);color:var(--stage-ink);font-size:14.5px;
+  font-weight:500;white-space:nowrap;transition:background .2s,transform .18s,color .2s}
+.chip:hover{background:rgba(255,255,255,.18)} .chip:active{transform:scale(.95)}
+.chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.chip.key{background:var(--accent);color:#fff;filter:saturate(1.1)}
+.chip.key:hover{filter:saturate(1.1) brightness(1.1)}
+.chip.on{background:var(--stage-ink);color:var(--stage)}
+.chip .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
+  border-radius:10px;background:rgba(0,0,0,.22);font-family:var(--mono);font-size:11px}
+.chip.key .n{background:rgba(255,255,255,.26)}
 
-/* queue / sheet */
-.scrim{position:fixed;inset:0;z-index:68;background:rgba(3,4,8,.6);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.26s}
-.scrim.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:69;background:var(--ink-2);border-top:1px solid var(--line-2);border-radius:26px 26px 0 0;padding:10px 18px calc(24px + var(--safe-b));transform:translateY(102%);transition:transform .34s cubic-bezier(.2,.8,.2,1);max-height:78%;overflow:auto}
-.sheet.show{transform:none}
-.grab{width:42px;height:4px;border-radius:4px;background:var(--line-2);margin:4px auto 14px}
-.sheet h3{font-family:var(--font-ta);font-weight:700;font-size:20px;margin-bottom:3px}
-#shell[data-lang="en"] .sheet h3{font-family:var(--font-ui)}
-.sheet .ssub{font-family:var(--font-mono);color:var(--fg-mut);font-size:11.5px;margin-bottom:14px;letter-spacing:.04em}
-.qrow{display:flex;align-items:center;gap:13px;padding:11px 10px;border-radius:14px;width:100%;text-align:left;transition:background .14s}
-.qrow:hover{background:color-mix(in oklab,var(--fg) 5%,transparent)} .qrow.on{background:var(--accent-soft)}
-.qrow .qn{width:22px;font-family:var(--font-mono);font-size:12px;color:var(--fg-mut);text-align:center} .qrow.on .qn{color:var(--accent)}
-.qrow .thumb{width:64px;height:46px;border-radius:10px}
-.qrow .qt{flex:1;min-width:0}
-.qrow .qt .h{font-family:var(--font-ta);font-size:14.5px;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#shell[data-lang="en"] .qrow .qt .h{font-family:var(--font-ui)}
-.qrow .qt .m{font-family:var(--font-mono);font-size:10.5px;color:var(--fg-mut);margin-top:2px}
+/* the beat — a breath between stories, where steering is invited.
+   NewsPod: adding silences + an invitation raised interaction 55% -> 85%.
+   Controls stay live throughout; nothing is covered. */
+.chip.pulse{animation:invite 1.15s ease-in-out infinite}
+@keyframes invite{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}
+                  50%{box-shadow:0 0 0 9px transparent}}
+@media (prefers-reduced-motion:reduce){.chip.pulse{animation:none;outline:2px solid #fff}}
 
-/* reader */
-.reader{position:fixed;inset:0;z-index:70;background:var(--ink);overflow:auto;transform:translateY(16px);opacity:0;pointer-events:none;transition:.3s}
-.reader.show{transform:none;opacity:1;pointer-events:auto}
-.reader .rh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--safe-t)) 20px 12px;background:linear-gradient(180deg,var(--ink),transparent);backdrop-filter:blur(6px)}
-.reader .rb{max-width:680px;margin:0 auto;padding:10px 24px 60px}
-.reader .rcover{height:250px;border-radius:var(--r-lg);margin:4px 0 24px;position:relative;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
-.reader .rb h1{font-family:var(--font-ta);font-weight:700;line-height:1.16;font-size:clamp(26px,5vw,38px);margin:14px 0 14px}
-#shell[data-lang="en"] .reader .rb h1{font-family:var(--font-ui);line-height:1.1}
-.reader .rby{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--fg-mut);font-family:var(--font-mono);font-size:12px;margin-bottom:16px} .reader .rby b{color:var(--fg)}
-.reader .rlead{font-family:var(--font-ta);font-size:18.5px;line-height:1.7;color:var(--fg-dim);margin-bottom:16px}
-.reader .rbody{font-family:var(--font-ta);font-size:16.5px;line-height:1.85;color:var(--fg-dim);margin-bottom:22px}
-#shell[data-lang="en"] .reader .rlead,#shell[data-lang="en"] .reader .rbody{font-family:var(--font-ui)}
-.reader .ract{display:flex;gap:10px;flex-wrap:wrap}
+/* depth dial */
+.depth{display:flex;gap:4px;background:rgba(255,255,255,.09);border-radius:16px;padding:4px;margin-bottom:10px}
+.depth button{flex:1;height:38px;border-radius:12px;font-size:13.5px;font-weight:500;
+  color:var(--stage-ink-2);transition:all .22s var(--ease);display:grid;place-items:center;line-height:1.1}
+.depth button span{display:block;font-family:var(--mono);font-size:10.5px;opacity:.65;margin-top:2px}
+.depth button[aria-pressed="true"]{background:var(--stage-ink);color:var(--stage)}
+.depth button[aria-pressed="true"] span{opacity:.6}
 
-.empty{text-align:center;padding:60px 20px;color:var(--fg-mut)}
-.empty .empty-art{display:block;width:min(340px,86%);aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 auto 22px;border:1px solid var(--line);background:var(--paper)}
-.empty h3{font-family:var(--font-ta);font-weight:700;color:var(--fg);font-size:19px;margin-bottom:6px} .empty p{font-size:14px;max-width:34ch;margin:0 auto}
-#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 76px);transform:translateX(-50%);z-index:90;background:var(--card-2);border:1px solid var(--line-2);color:var(--fg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;max-width:84vw;text-align:center}
+/* transcript — hybrid audio+visual, closed by default */
+.tr{position:fixed;inset:0;z-index:60;background:var(--stage);color:var(--stage-ink);
+  display:flex;flex-direction:column;transform:translateY(100%);transition:transform .4s var(--ease);
+  padding:calc(var(--safe-t) + 14px) 0 calc(var(--safe-b) + 14px)}
+.tr.show{transform:none}
+.tr header{display:flex;align-items:center;gap:12px;padding:0 20px 14px;flex:0 0 auto}
+.tr h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--stage-ink-2);flex:1}
+.tr .body{flex:1;overflow-y:auto;padding:8px 20px 40px;scroll-behavior:smooth}
+.tr p{margin:0 0 20px;font-size:20px;line-height:1.5;color:rgba(247,241,234,.3);
+  transition:color .35s,transform .35s var(--ease);max-width:30ch}
+html[lang="ta"] .tr p{line-height:1.75}
+.tr p.cur{color:var(--stage-ink)}
+.tr p.q{font-weight:500}
+.tr p.q::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--accent);margin-right:10px;vertical-align:.18em;filter:brightness(1.5)}
+.tr p.past{color:rgba(247,241,234,.5)}
 
-@media (max-width:520px){ .grid{grid-template-columns:1fr 1fr;gap:10px} .card .cv{height:94px} .card .cd h4{font-size:14px} }
+/* scroll cue */
+.cue{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;
+  color:var(--stage-ink-2);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
+  text-decoration:none;padding:6px}
+.cue svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
+  animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 
-/* ===== Laptop / wide screens ===== */
-@media (min-width:900px){
-  :root{--nav-h:62px}
-  .wrap{max-width:1180px;padding:0 34px}
-  .appbar{max-width:1180px;margin:0 auto;padding-left:34px;padding-right:34px}
-  .chips{max-width:1180px;margin:0 auto;padding-left:34px;padding-right:34px}
-  .view{padding-bottom:calc(var(--nav-h) + 46px)}
+/* ── PAPER: what's coming ──────────────────────────────────── */
+.paper{background:var(--paper);padding:38px 20px calc(var(--safe-b) + 120px);position:relative}
+.ph{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
+.ph h2{margin:0;font-size:25px;font-weight:600;letter-spacing:-.01em}
+.ph .c{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.phs{margin:0 0 22px;color:var(--ink-2);font-size:15px;max-width:40ch}
 
-  .sec-h{margin:34px 0 16px}
-  .greet{font-size:44px}
-  .hero h1{font-size:34px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:16px}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);
+  position:relative;transition:opacity .3s}
+.row .idx{font-family:var(--mono);font-size:12px;color:var(--ink-3);width:20px;flex:0 0 auto;
+  padding-top:4px;letter-spacing:.02em}
+.row .txt{flex:1;min-width:0;text-align:left}
+.row .cat{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.row .cat em{font-style:normal;font-family:var(--mono);letter-spacing:.03em;color:var(--ink-3);font-weight:400}
+.row h3{margin:0;font-size:16.5px;font-weight:500;line-height:1.38;letter-spacing:-.005em}
+html[lang="ta"] .row h3{line-height:1.55;font-size:16px}
+.row .plus{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  color:var(--ink-2);background:var(--paper-2);transition:background .2s,color .2s,transform .18s;margin-top:2px}
+.row .plus:hover{background:var(--accent);color:#fff}
+.row .plus:active{transform:scale(.9)}
+.row .plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.row.played{opacity:.46}
+.row.now{opacity:1}
+.row.now::before{content:"";position:absolute;left:-10px;top:14px;bottom:14px;width:3px;
+  border-radius:2px;background:var(--accent)}
+.row.now .idx{color:var(--accent)}
+.row .live{display:inline-flex;gap:2px;align-items:flex-end;height:11px;margin-left:2px}
+.row .live i{width:2.5px;background:var(--accent);border-radius:2px;animation:bar2 .9s ease-in-out infinite alternate}
+.row .live i:nth-child(2){animation-delay:.3s} .row .live i:nth-child(3){animation-delay:.6s}
+@keyframes bar2{from{height:3px}to{height:11px}}
+.rowbtn{display:contents}
 
-  /* Top story as an editorial, horizontal card that uses the width */
-  .feature{display:grid;grid-template-columns:minmax(0,440px) 1fr;align-items:stretch}
-  .feature .cover{height:100%;min-height:280px}
-  .feature .body{padding:30px 34px;display:flex;flex-direction:column;justify-content:center}
-  .feature h3{font-size:28px}
-  .feature .exc{font-size:17px}
+.filters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 20px;padding:0 20px 2px}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;height:38px;padding:0 15px;border-radius:19px;border:1px solid var(--line);
+  background:transparent;font-size:14px;color:var(--ink-2);white-space:nowrap;transition:all .2s}
+.fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
-  /* Floating centered nav pill */
-  .nav{left:50%;right:auto;transform:translateX(-50%);width:min(640px,94vw);height:var(--nav-h);bottom:18px;
-    padding-bottom:0;border:1px solid var(--line-2);border-radius:20px;box-shadow:var(--shadow)}
-  .nav button{border-radius:16px}
-  .mini{left:50%;right:auto;width:min(640px,94vw);bottom:calc(var(--nav-h) + 30px);transform:translateX(-50%) translateY(260%)}
-  .mini.show{transform:translateX(-50%)}
-  #toast{bottom:calc(var(--nav-h) + 94px)}
+.lib{margin-top:36px}
+.lib h2{font-size:19px;font-weight:600;margin:0 0 3px}
+.empty{color:var(--ink-3);font-size:14.5px;padding:16px 0 0;margin:0}
+.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;line-height:1.6}
+.foot a{color:var(--ink-2)}
 
-  /* Player: cinematic, but cap the reading column for comfortable line length */
-  .ptop,.pstage,.pbottom{max-width:1140px;margin-left:auto;margin-right:auto;width:100%}
-  .pstage{flex-direction:row;align-items:center;gap:52px;padding:0 20px}
-  .part{flex:0 0 44%;max-width:500px;aspect-ratio:4/3;margin:0;align-self:center}
-  .steer{flex-wrap:wrap;overflow:visible}
-  .pcontent{flex:1;padding:0}
-  .phead{font-size:34px;max-width:none}
-  .transcript{max-height:21vh}
-  @media (max-height:760px){ .part{display:block} }
-  .pupnext .t{max-width:30vw}
-  .player .pbg .veil{background:linear-gradient(180deg,color-mix(in oklab,var(--ink) 30%,transparent),color-mix(in oklab,var(--ink) 60%,transparent) 50%,var(--ink))}
+/* jump-back pill */
+.jump{position:fixed;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translate(-50%,120%);
+  z-index:40;display:flex;align-items:center;gap:11px;height:56px;padding:0 10px 0 20px;
+  border-radius:28px;background:var(--ink);color:var(--paper);max-width:min(92vw,420px);
+  box-shadow:0 14px 34px -10px rgba(25,20,17,.5);transition:transform .4s var(--ease)}
+.jump.show{transform:translate(-50%,0)}
+.jump .t{flex:1;min-width:0;text-align:left;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-weight:500}
+.jump .t s{display:block;text-decoration:none;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(251,246,240,.55);font-weight:600}
+.jump .pp{width:42px;height:42px;border-radius:50%;background:var(--paper);color:var(--ink);
+  display:grid;place-items:center;flex:0 0 auto}
+.jump .pp svg{width:19px;height:19px;fill:currentColor}
 
-  /* Reader a touch wider */
-  .reader .rb{max-width:720px}
+/* ── DRIVING MODE ──────────────────────────────────────────────
+   NHTSA: single glance ≤2s, total eyes-off-road ≤12s.
+   CarPlay HIG: only what matters in the car, large targets.
+   So: four targets, ≥88px, no scrolling, no reading past the headline.
+   ───────────────────────────────────────────────────────────── */
+.drive{position:fixed;inset:0;z-index:90;background:#070605;color:#fff;display:none;
+  flex-direction:column;padding:calc(var(--safe-t) + 16px) 18px calc(var(--safe-b) + 22px)}
+.drive.show{display:flex}
+.drive .dtop{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.drive .dtop .lbl{flex:1;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:#7E736C;
+  display:flex;align-items:center;gap:9px}
+.drive .dtop .lbl i{width:8px;height:8px;border-radius:50%;background:var(--accent);
+  animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.drive .x{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.drive .x svg{width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}
+.dmid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.dcat{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--accent);filter:brightness(1.7);margin-bottom:18px}
+.dhead{margin:0;font-weight:500;line-height:1.2;letter-spacing:-.015em;
+  font-size:clamp(30px,8.4vw,54px);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html[lang="ta"] .dhead{line-height:1.36;font-size:clamp(26px,7.2vw,46px)}
+.dmeta{margin-top:20px;font-family:var(--mono);font-size:15px;color:#8C817A;letter-spacing:.05em}
+.dbar{height:6px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin:22px 0 26px;flex:0 0 auto}
+.dbar i{display:block;height:100%;background:var(--accent);filter:brightness(1.5);border-radius:4px;
+  transform-origin:left;transform:scaleX(var(--f,0));transition:transform .25s linear}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto}
+.dbtn{height:96px;border-radius:24px;background:#1B1715;color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:500;
+  transition:transform .14s,background .2s}
+.dbtn:active{transform:scale(.96);background:#2A2522}
+.dbtn svg{width:30px;height:30px;fill:currentColor}
+.dbtn.sk svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dbtn.main{background:var(--accent);grid-column:1/-1;height:112px}
+#dDeep{grid-column:1/-1}
+.dbtn.main svg{width:38px;height:38px}
+.dbtn .n{position:absolute;top:12px;right:16px;font-family:var(--mono);font-size:12px;opacity:.7}
+.dbtn{position:relative}
+
+/* toast */
+.toast{position:fixed;left:50%;top:calc(var(--safe-t) + 8px);transform:translate(-50%,-14px);
+  z-index:95;background:var(--ink);color:var(--paper);padding:13px 20px;border-radius:14px;
+  font-size:14px;max-width:min(86vw,330px);text-align:center;opacity:0;pointer-events:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:opacity .3s,transform .3s var(--ease);box-shadow:0 12px 30px -10px rgba(0,0,0,.45);line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* short screens (older Androids, landscape): the player still fits one view.
+   The summary is spoken anyway, so it is the first thing to go. */
+@media (max-height:800px){
+  .np{padding:12px 0 2px}
+  .kicker{margin-bottom:8px}
+  h1.head,html[lang="ta"] h1.head{font-size:clamp(21px,5.2vw,28px)}
+  .sub{-webkit-line-clamp:1;margin-top:8px}
+  .srcline{margin-top:8px}
+  .liveline{font-size:16px;-webkit-line-clamp:3;margin-top:10px}
+  .wave{height:28px;padding-top:8px;margin-bottom:8px}
+  .silent{font-size:11.5px;margin-bottom:8px}
+  .depth{margin-bottom:8px}.depth button{height:34px;font-size:12.5px}
+  .meta{margin-bottom:8px}
+  .transport{margin-bottom:8px}
+  .play{width:60px;height:60px}.play svg{width:26px;height:26px}
+  .tbtn{width:44px;height:44px}
+  .chip{height:40px}
+  .cue{margin-top:6px}
+  h1.head{-webkit-line-clamp:3}
 }
-@media (min-width:1280px){ .wrap,.appbar,.chips{max-width:1280px} .ptop,.pstage,.pbottom{max-width:1200px} .part{max-width:540px} }
-
-@media (hover:hover) and (min-width:900px){
-  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-  .arow{border-radius:var(--r)}
+/* very short screens: drop everything the narration already says */
+@media (max-height:620px){
+  .sub,.srcline{display:none}
+  h1.head,html[lang="ta"] h1.head{font-size:clamp(19px,4.8vw,24px);-webkit-line-clamp:3}
+  .wave{height:22px;padding-top:6px}
+  .liveline{font-size:15px;-webkit-line-clamp:2;margin-top:8px}
+  .np{padding:8px 0 0}
+  .silent{display:none}
 }
-@media (prefers-reduced-motion:reduce){ .hero .mesh,.player .pbg .mesh{animation:none} .hero .live i,.pbig.playing::after{animation:none} }
+@media(min-width:760px){
+  body{font-size:18px}
+  .stage{padding-inline:max(40px,calc((100vw - 980px)/2))}
+  .paper{padding-inline:max(40px,calc((100vw - 760px)/2))}
+  .np{padding-block:22px}
+  /* keep the controls in a reachable column instead of spanning the window */
+  .wave,.silent,.depth,.prog,.meta,.transport,.cue{max-width:620px}
+  .steer{max-width:640px;margin-inline:0;padding-inline:0}
+  .cue{justify-content:flex-start}
+  .transport{justify-content:flex-start;gap:20px}
+  .dgrid{grid-template-columns:repeat(4,1fr)}
+  .dbtn.main{grid-column:auto;height:96px}
+  #dDeep{grid-column:auto}
+}
 </style>
 </head>
 <body>
-<div id="shell" data-lang="ta">
+<a class="skip" href="#paper">Skip to today's stories</a>
 
-  <!-- ===== HOME ===== -->
-  <section class="view" id="v-home">
-    <div class="appbar">
-      <div class="brand"><span class="mk">கு</span>KURAL<small id="homeDate"></small></div>
-      <div class="ab-right">
-        <div class="lang"><button id="lt" class="on">த</button><button id="le">A</button></div>
-        <button class="icon-btn" id="searchBtn" aria-label="Browse topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></button>
-        <button class="avatar" id="goProfile">D</button>
-      </div>
-    </div>
-    <div class="wrap">
-      <div style="margin-top:6px">
-        <div class="eyebrow" id="homeEyebrow"></div>
-        <h1 class="greet" id="homeGreet"></h1>
-        <div class="sub-dim" id="homeSub"></div>
-      </div>
-      <div class="hero">
-        <div class="mesh"></div><div class="scan"></div>
-        <div class="hero-art" aria-hidden="true">
-          <img class="a1" src="illustrations/election.svg" alt="">
-          <img class="a2" src="illustrations/rain.svg" alt="">
-          <img class="a3" src="illustrations/farm.svg" alt="">
-        </div>
-        <div class="in">
-          <div class="top"><span class="live"><i></i><span id="heroLive"></span></span><span class="eyebrow" id="heroClock"></span></div>
-          <h1 id="heroTitle"></h1>
-          <p id="heroText"></p>
-          <div class="wave-strip" id="heroWave"></div>
-          <div class="cta">
-            <button class="btn-primary" id="startFlow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg><span id="heroBtn"></span></button>
-            <span class="meta-pills"><span id="heroCount"></span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="chips" id="homeChips"></div>
-    <div class="wrap">
-      <div class="sec-h"><h2 id="topStoryH"></h2></div>
-      <div id="topStory"></div>
-      <div class="sec-h"><h2 id="orbitH"></h2><button class="more" id="orbitPlayAll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg><span id="orbitPlayLbl"></span></button></div>
-      <div class="grid" id="orbitGrid"></div>
-    </div>
-  </section>
+<!-- ══ STAGE — the app opens on the player, not on a feed ══ -->
+<section class="stage" id="stage" data-cat="politics" aria-label="Now playing">
+  <div class="amb" id="amb"><img id="ambImg" src="illustrations/rain.svg" alt=""></div>
 
-  <!-- ===== PAPER ===== -->
-  <section class="view hidden" id="v-paper">
-    <div class="appbar"><div class="brand"><span class="mk">கு</span><span id="paperTitle">Paper</span></div>
-      <div class="ab-right"><div class="lang"><button class="lt2 on">த</button><button class="le2">A</button></div></div></div>
-    <div class="wrap"><div class="sec-h" style="margin-top:4px"><h2 id="paperH"></h2><span class="sub-dim" id="paperCount"></span></div></div>
-    <div class="chips" id="paperChips"></div>
-    <div class="wrap"><div class="grid" id="paperGrid" style="margin-top:14px"></div></div>
-  </section>
-
-  <!-- ===== AUDIO ===== -->
-  <section class="view hidden" id="v-audio">
-    <div class="appbar"><div class="brand"><span class="mk">கு</span><span id="audioTitle">Audio</span></div>
-      <div class="ab-right"><div class="lang"><button class="lt2 on">த</button><button class="le2">A</button></div></div></div>
-    <div class="wrap"><div class="sec-h" style="margin-top:4px"><h2 id="audioH"></h2><button class="more" id="audioPlayAll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg><span id="audioPlayLbl"></span></button></div></div>
-    <div class="chips" id="audioChips"></div>
-    <div class="wrap"><div class="alist" id="audioList"></div></div>
-  </section>
-
-  <!-- ===== SAVED ===== -->
-  <section class="view hidden" id="v-saved">
-    <div class="appbar"><div class="brand"><span class="mk">கு</span><span id="savedTitle">Saved</span></div>
-      <div class="ab-right"><div class="lang"><button class="lt2 on">த</button><button class="le2">A</button></div></div></div>
-    <div class="wrap"><div class="sec-h" style="margin-top:4px"><h2 id="savedH"></h2><span class="sub-dim" id="savedCount"></span></div><div id="savedWrap"></div></div>
-  </section>
-
-  <!-- ===== PROFILE ===== -->
-  <section class="view hidden" id="v-profile">
-    <div class="appbar"><div class="brand"><span class="mk">கு</span><span id="profTitle">Profile</span></div>
-      <div class="ab-right"><div class="lang"><button class="lt2 on">த</button><button class="le2">A</button></div></div></div>
-    <div class="wrap">
-      <div class="prof-card">
-        <div class="prof-top"><div class="av">D</div><div><div class="nm">Demo Reader</div><div class="ph">9000000000</div></div></div>
-        <div class="stats">
-          <div class="stat"><div class="v" id="stHeard">0</div><div class="k" id="stHeardK"></div></div>
-          <div class="stat"><div class="v" id="stSaved">0</div><div class="k" id="stSavedK"></div></div>
-          <div class="stat"><div class="v" id="stLiked">0</div><div class="k" id="stLikedK"></div></div>
-        </div>
-        <button class="prow" id="pSaved"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg></span><span class="pl"><span class="t" id="pSavedT"></span><span class="d" id="pSavedD"></span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span></button>
-        <div class="prow"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11M9 3v2M12 5s-1 6-6 9M8 9c2 3 5 5 8 6"/><path d="M14 19l3-7 3 7M14.8 17h4.4"/></svg></span><span class="pl"><span class="t" id="pLangT"></span><span class="d" id="pLangD"></span></span><div class="seg"><button id="pLa">தமிழ்</button><button id="pEn">English</button></div></div>
-        <div class="prow"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg></span><span class="pl"><span class="t" id="pThemeT"></span><span class="d" id="pThemeD"></span></span><div class="seg"><button id="pDark"></button><button id="pLight"></button></div></div>
-        <button class="prow" id="pLogout"><span class="pi" style="background:color-mix(in oklab,#ff5d7e 16%,var(--card));color:#ff5d7e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 12H4m4-4-4 4 4 4M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/></svg></span><span class="pl"><span class="t" id="pLogoutT"></span></span></button>
-      </div>
-      <div style="text-align:center;color:var(--fg-mut);font-family:var(--font-mono);font-size:11px;margin-top:18px">KURAL · <span id="profVer"></span></div>
-    </div>
-  </section>
-
-  <!-- mini -->
-  <div class="mini" id="mini">
-    <button class="mp" id="miniPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
-    <button class="mt" id="miniOpen"><span class="h" id="miniTitle"></span><span class="pbar"><i id="miniBar"></i></span></button>
-    <button class="mx" id="miniClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div class="top">
+    <span class="mark"><i></i>KURAL</span>
+    <span class="sp"></span>
+    <button class="ibtn lang" id="langBtn" aria-label="Switch language">EN</button>
+    <button class="ibtn" id="driveBtn" aria-label="Driving mode">
+      <svg viewBox="0 0 24 24"><path d="M5 17h14M4 17v-4.2a2 2 0 0 1 .2-.9l1.8-3.6A2 2 0 0 1 7.8 7h8.4a2 2 0 0 1 1.8 1.1l1.8 3.6a2 2 0 0 1 .2.9V17M4 17v2h3v-2M17 17v2h3v-2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>
+    </button>
+    <button class="ibtn" id="trBtn" aria-label="Show transcript" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h9"/></svg>
+    </button>
   </div>
 
-  <!-- nav -->
-  <nav class="nav" id="nav">
-    <button data-route="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7M6 10v9h12v-9"/></svg><span class="nl" data-k="home"></span></button>
-    <button data-route="paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a2 2 0 0 1 2 2v13H5V4Z"/><path d="M18 8h2v9a2 2 0 0 1-2 2M8 8h7M8 12h7M8 16h4"/></svg><span class="nl" data-k="paper"></span></button>
-    <button data-route="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 2Zm16 0a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2Z"/></svg><span class="nl" data-k="audio"></span></button>
-    <button data-route="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg><span class="nl" data-k="saved"></span></button>
-    <button data-route="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg><span class="nl" data-k="profile"></span></button>
-  </nav>
-
-  <!-- ===== PLAYER ===== -->
-  <div class="player" id="player">
-    <div class="pbg"><div class="mesh"></div><div class="scan"></div><div class="veil"></div></div>
-    <div class="ptop">
-      <div class="chapters" id="chapters"></div>
-      <div class="ptopbar">
-        <span class="mono" id="flowLabel"></span>
-        <button class="icon-btn" id="playerClose" aria-label="Minimise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="pstage">
-      <div class="part" id="part"><img class="art" id="partImg" alt=""></div>
-      <div class="pcontent">
-        <div class="pkick"><span class="cat-chip" id="pchip"></span><span class="psrc" id="psrc"></span></div>
-        <h1 class="phead" id="phead"></h1>
-        <div class="transcript" id="transcript" aria-live="polite"></div>
-        <div class="scrub" id="scrub"><div class="play-head" id="playHead"></div></div>
-        <div class="ptime"><span id="pnow" class="mono">0:00</span><span class="rem mono" id="prem"></span><span id="pdur" class="mono">0:30</span></div>
-        <div class="transport">
-          <button class="tbtn" id="back15" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5"/></svg><span class="s15" style="left:0;right:0;top:19px;text-align:center">15</span></button>
-          <button class="tbtn" id="pprev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14H5V5h2Zm12 0v14l-10-7 10-7Z"/></svg></button>
-          <button class="pbig" id="pplay" aria-label="Play"><svg id="pplayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
-          <button class="tbtn" id="pnext" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5v14h2V5h-2ZM5 5v14l10-7L5 5Z"/></svg></button>
-          <button class="tbtn" id="fwd15" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5V2l5 4-5 4V7a5 5 0 1 0 5 5"/></svg><span class="s15" style="left:0;right:0;top:19px;text-align:center">15</span></button>
-        </div>
-        <div class="steer" id="steer">
-          <button class="speed" id="speedBtn">1.0×</button>
-          <button class="scap" id="sTell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M8 9h6M8 13h4"/></svg><span id="sTellL"></span></button>
-          <button class="scap" id="sTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 5v14l-6-5-6 5V5"/></svg><span id="sTopicL"></span></button>
-          <button class="scap heart" id="sLike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.35-9.5-8.5C.9 8.5 2.2 5.5 5.2 5.5c1.8 0 3 1 3.8 2.3C9.8 6.5 11 5.5 12.8 5.5c3 0 4.3 3 2.7 6C13 15.65 12 20 12 20Z"/></svg><span id="sLikeL"></span></button>
-          <button class="scap" id="sSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg><span id="sSaveL"></span></button>
-          <button class="scap" id="sShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.7 7-4.2m0 11-7-4.2"/></svg></button>
-        </div>
-      </div>
-    </div>
-    <div class="pbottom">
-      <button class="pupnext" id="pupnext"><span class="av"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg></span><span style="min-width:0"><span class="n" id="pupLabel"></span><span class="t" id="pupTitle"></span></span></button>
-      <button class="qbtn" id="queueBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b id="qPos">1</b>/<span id="qTotal">12</span> · <span id="qLeft"></span></span></button>
-    </div>
+  <div class="np">
+    <p class="kicker"><b id="kCat">POLITICS</b><span class="dot"></span><span id="kPos">1 of 12</span></p>
+    <h1 class="head" id="head">—</h1>
+    <p class="sub" id="sub"></p>
+    <p class="srcline"><span id="srcName"></span><span class="dot"></span><span id="srcTime"></span></p>
+    <p class="liveline" id="liveLine" aria-live="off"></p>
+    <div class="wave" id="wave" aria-hidden="true"></div>
   </div>
 
-  <!-- queue sheet -->
-  <div class="scrim" id="scrim"></div>
-  <div class="sheet" id="queueSheet" role="dialog" aria-label="Queue">
-    <div class="grab"></div><h3 id="qTitle"></h3><p class="ssub" id="qSub"></p><div id="queueList"></div>
+  <p class="silent" id="silentNote" hidden>
+    <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM17 9.5a4 4 0 0 1 0 5M20 7a8 8 0 0 1 0 10M3 3l18 18"/></svg>
+    <span id="silentTxt"></span></p>
+
+  <div class="depth" id="depth" role="group" aria-label="How deep should each story go">
+    <button data-d="0" aria-pressed="true">Brief<span id="d0">0:30</span></button>
+    <button data-d="1" aria-pressed="false">Standard<span id="d1">1:40</span></button>
+    <button data-d="2" aria-pressed="false">Deep<span id="d2">3:10</span></button>
   </div>
 
-  <!-- reader -->
-  <div class="reader" id="reader">
-    <div class="rh"><div class="brand"><span class="mk">கு</span>KURAL</div><button class="icon-btn" id="readClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-    <div class="rb"><div class="rcover" id="rcover"></div><span class="cat-chip" id="rchip"></span>
-      <h1 id="rhead"></h1><div class="rby" id="rby"></div><p class="rlead" id="rlead"></p><p class="rbody" id="rbody"></p>
-      <div class="ract"><button class="btn btn-accent" id="rlisten"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg><span id="rlistenL"></span></button>
-        <a class="btn btn-ghost" id="ropen" href="https://voiceoftamilagam.vercel.app/" target="_blank" rel="noopener"><span id="ropenL"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
-    </div>
+  <div class="prog" id="prog" role="group" aria-label="Stories in this flow"></div>
+  <p class="meta"><span id="mLeft">—</span><span id="mSpeed">1×</span></p>
+
+  <div class="transport">
+    <button class="tbtn" id="prevBtn" aria-label="Previous story">
+      <svg viewBox="0 0 24 24"><path d="M7 6h2v12H7zM19 6v12l-9-6z"/></svg></button>
+    <button class="tbtn nudge" id="b15" aria-label="Back 15 seconds">
+      <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6"/><text x="12" y="17" font-size="7.5" fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace">15</text></svg></button>
+    <button class="play" id="playBtn" aria-label="Play the flow">
+      <svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="tbtn nudge" id="f15" aria-label="Forward 15 seconds">
+      <svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6"/><text x="12" y="17" font-size="7.5" fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace">15</text></svg></button>
+    <button class="tbtn" id="nextBtn" aria-label="Next story">
+      <svg viewBox="0 0 24 24"><path d="M15 6h2v12h-2zM5 6v12l9-6z"/></svg></button>
   </div>
-  <div id="toast"></div>
+
+  <!-- Steering. "Deeper" queues; it never interrupts what is playing. -->
+  <div class="steer" id="steer">
+    <button class="chip key" id="deeperBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 4v13M7 12l5 5 5-5"/></svg>
+      <span id="deeperLbl">Go deeper</span><span class="n" id="deeperN" hidden>0</span></button>
+    <button class="chip" id="saveBtn">
+      <svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.2L6 20z"/></svg><span id="saveLbl">Save</span></button>
+    <button class="chip" id="muteTopic">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span id="muteLbl">Less of this</span></button>
+    <button class="chip" id="speedBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg><span id="speedLbl">1×</span></button>
+    <button class="chip" id="shareBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg><span id="shareLbl">Share</span></button>
+  </div>
+
+  </div>
+  <a class="cue" href="#paper" id="cue">
+    <span id="cueLbl">Today's stories</span>
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </a>
+</section>
+
+<!-- ══ PAPER — what's coming, as a queue you edit ══ -->
+<section class="paper" id="paper">
+  <div class="ph"><h2 id="pTitle">What's coming</h2><span class="c" id="pCount"></span></div>
+  <p class="phs" id="pSub">Tap any story to jump there. The flow keeps going on its own.</p>
+  <div class="filters" id="filters"></div>
+  <ol class="rows" id="rows"></ol>
+
+  <div class="lib">
+    <h2 id="qTitle">Queued to go deeper</h2>
+    <ol class="rows" id="deepRows"></ol>
+    <p class="empty" id="deepEmpty"></p>
+  </div>
+  <div class="lib">
+    <h2 id="sTitle">Saved</h2>
+    <ol class="rows" id="savedRows"></ol>
+    <p class="empty" id="savedEmpty"></p>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</section>
+
+<button class="jump" id="jump">
+  <span class="t"><s id="jumpK">Now playing</s><span id="jumpT"></span></span>
+  <span class="pp" id="jumpPP"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+</button>
+
+<!-- ══ TRANSCRIPT ══ -->
+<div class="tr" id="tr" role="dialog" aria-modal="true" aria-label="Transcript" hidden>
+  <header>
+    <h2 id="trTitle">Transcript</h2>
+    <button class="ibtn" id="trClose" aria-label="Close transcript">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="body" id="trBody"></div>
 </div>
 
+<!-- ══ DRIVING MODE ══ -->
+<div class="drive" id="drive" role="dialog" aria-modal="true" aria-label="Driving mode" hidden>
+  <div class="dtop">
+    <span class="lbl"><i></i><span id="dLbl">Driving mode</span></span>
+    <button class="x" id="dClose" aria-label="Leave driving mode">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dmid">
+    <p class="dcat" id="dCat"></p>
+    <h2 class="dhead" id="dHead"></h2>
+    <p class="dmeta" id="dMeta"></p>
+  </div>
+  <div class="dbar"><i id="dFill"></i></div>
+  <div class="dgrid">
+    <button class="dbtn sk" id="dPrev"><svg viewBox="0 0 24 24"><path d="M19 6v12l-9-6zM7 6v12"/></svg><span id="dPrevL">Previous</span></button>
+    <button class="dbtn sk" id="dNext"><svg viewBox="0 0 24 24"><path d="M5 6v12l9-6zM17 6v12"/></svg><span id="dNextL">Next</span></button>
+    <button class="dbtn main" id="dPlay"><svg viewBox="0 0 24 24" id="dPlayIcon"><path d="M8 5v14l11-7z"/></svg><span id="dPlayL">Play</span></button>
+    <button class="dbtn" id="dDeep"><svg viewBox="0 0 24 24"><path d="M12 4v13M7 12l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dDeepL">Go deeper</span><span class="n" id="dDeepN"></span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
+/* ═══════════════════════════════════════════════════════════════
+   KURAL — a flow you steer.
+
+   The shape of this app comes from four studies:
+   · Oh et al., "Tell Me More", CHI '19 LBW (n=21) — listeners prefer
+     interactive news to a fixed briefing and rate it more credible, but
+     they hold back from interrupting and then forget what they wanted.
+     → "Go deeper" QUEUES. It never stops what is playing.
+   · Laban et al., "NewsPod", IUI '22 — segments written as headline →
+     summary → Q&A (important to specific), truncated to a word budget to
+     hit a target length. 80% would reuse it vs 63% for read-aloud articles.
+     Deliberate silences + an invitation raised interaction 55% → 85%.
+     → One depth dial, Q&A at depth, and a real beat between stories.
+   · Olaosebikan et al., "Semi-aural Interfaces" (n=20) — voice-steered
+     aural flows halve time spent looking at the screen, same usability.
+     → The app opens on the player. The feed is secondary.
+   · NHTSA visual-manual guidelines — single glance ≤2s, total ≤12s;
+     Apple CarPlay HIG — only what matters in the car, large targets.
+     → Driving mode: four targets, nothing to read, nothing to scroll.
+   ═══════════════════════════════════════════════════════════════ */
+
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const shell=$("#shell");
-const CATS={};
-[["politics","அரசியல்","Politics"],["government","ஆட்சி","Government"],["crime","குற்றம்","Crime"],["weather","வானிலை","Weather"],["education","கல்வி","Education"],["transport","போக்குவரத்து","Transport"],["local","உள்ளூர்","Local"]]
-  .forEach(([k,ta,en])=>CATS[k]={a:`var(--ca-${k})`,ink:`var(--ci-${k})`,ta,en});
-/* The five illustrations from the original KURAL site, mapped to stories (art file + crop focus). */
-const ART=[["farm","30% 45%"],["rain","50% 40%"],["farm","88% 30%"],["election","50% 55%"],["election","14% 50%"],["farm","50% 72%"],
-           ["train","30% 60%"],["rain","82% 50%"],["election","88% 40%"],["train","86% 40%"],["election","62% 30%"],["election","40% 58%"]];
-const artSrc=i=>`illustrations/${ART[i][0]}.svg`;
-const artImg=i=>`<img class="art" src="${artSrc(i)}" alt="" style="object-position:${ART[i][1]}">`;
 
-const STORIES=[
- {cat:"education",src:"Indian Express Tamil",time:{ta:"2 மணி நேரம் முன்",en:"2h ago"},dur:30,read:{ta:"2 நிமிட வாசிப்பு",en:"2 min read"},
-  h:{ta:"158 பி.எட். கல்லூரிகளில் 24-க்கு மட்டுமே அனுமதி; விவரங்களை வெளியிட அறப்போர் இயக்கம் கோரிக்கை",en:"Only 24 of 158 B.Ed colleges cleared; campaigners want the inspection details made public"},
-  s:{ta:"தமிழ்நாட்டில் 134 தனியார் பி.எட். கல்லூரிகளுக்கு 2026–2027 கல்வியாண்டில் மாணவர் சேர்க்கைக்கு அனுமதி மறுக்கப்பட்டது.",en:"134 private B.Ed colleges were denied student admission for the 2026–2027 year over inspection failings."},
-  b:{ta:"ஆய்வின்போது கண்டறியப்பட்ட குறைபாடுகள் மற்றும் விதிமீறல்கள் குறித்த முழு விவரங்களைப் பல்கலைக்கழகமும் அரசும் வெளியிட வேண்டும் என அறப்போர் இயக்கம் கோரிக்கை விடுத்துள்ளது.",en:"Arappor Iyakkam has asked the university and the state to publish the full findings on the shortcomings and rule violations found during the inspection."}},
- {cat:"weather",src:"News7 Tamil",time:{ta:"1 மணி நேரம் முன்",en:"1h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"'காணி' புயல் கடலில் வலுப்பெறுகிறது; தமிழக கடலோரத்தில் எச்சரிக்கை",en:"Cyclone Kaani intensifies over the sea; coastal Tamil Nadu on alert"},
-  s:{ta:"கடலோர மாவட்டங்களில் கனமழைக்கு வாய்ப்பு; மீனவர்கள் கடலுக்குச் செல்ல வேண்டாம் என அறிவுறுத்தல்.",en:"Heavy rain is likely across coastal districts; fishermen are advised not to venture out to sea."},
-  b:{ta:"அடுத்த 48 மணி நேரத்தில் புயல் மேலும் வலுப்பெறும் எனவும், அவசியமின்றி வெளியே செல்ல வேண்டாம் எனவும் வானிலை மையம் தெரிவித்துள்ளது.",en:"The weather office says the system will strengthen over the next 48 hours and has asked people to avoid non-essential travel."}},
- {cat:"government",src:"Maalai Malar",time:{ta:"3 மணி நேரம் முன்",en:"3h ago"},dur:30,read:{ta:"2 நிமிட வாசிப்பு",en:"2 min read"},
-  h:{ta:"சூரிய மின் உற்பத்தி திட்டம்: தமிழக அரசின் புதிய நடைமுறைகள் — அமைச்சர் நிர்மல் குமார் அறிவிப்பு",en:"Solar power scheme: Tamil Nadu's new rules — Minister Nirmal Kumar announces"},
-  s:{ta:"ஒவ்வொரு மெகாவாட் மின் உற்பத்தித் திறனுக்கும் குறைந்தபட்சம் ரூ.1.5 கோடி நிதி வைத்திருக்க வேண்டும் என விதி.",en:"Developers must hold at least ₹1.5 crore in funds for every megawatt of generation capacity they plan."},
-  b:{ta:"சூரிய மின் உற்பத்தியை அதிகரிக்கவும், உற்பத்தியாகும் மின்சாரத்தை மின் தொகுப்புடன் இணைக்கவும் தேவையான கட்டமைப்பை உறுதி செய்யவே இந்த நடைமுறைகள் எனத் தெரிவிக்கப்பட்டது.",en:"The minister said the norms are meant to boost solar output and to secure the transmission capacity needed to feed that power into the grid."}},
- {cat:"crime",src:"Polimer News",time:{ta:"6 மணி நேரம் முன்",en:"6h ago"},dur:30,read:{ta:"2 நிமிட வாசிப்பு",en:"2 min read"},
-  h:{ta:"கோவை சூலூர் சிறுமி கொலை வழக்கு: முதன்மை குற்றவாளிக்கு தூக்கு தண்டனை",en:"Coimbatore Sulur girl murder: POCSO court awards death sentence to the prime accused"},
-  s:{ta:"அரிதிலும் அரிதான வழக்கு எனக் குறிப்பிட்டு போக்சோ நீதிமன்றம் முதன்மைக் குற்றவாளிக்கு மரண தண்டனை விதித்தது.",en:"Calling it a rarest-of-rare case, the POCSO court sentenced the prime accused to death."},
-  b:{ta:"முந்தைய முக்கிய வழக்குகளை மேற்கோள் காட்டி விரிவான தீர்ப்பில் நீதிமன்றம் தண்டனையை உறுதி செய்தது.",en:"Citing earlier landmark cases, the court confirmed the sentence in a detailed order."}},
- {cat:"politics",src:"News7 Tamil",time:{ta:"2 மணி நேரம் முன்",en:"2h ago"},dur:30,read:{ta:"2 நிமிட வாசிப்பு",en:"2 min read"},
-  h:{ta:"தொகுதி மறுவரையறை: திமுகவின் நிலைப்பாட்டை விளக்கி மு.க.ஸ்டாலின் கடிதம்",en:"Delimitation: Chief Minister Stalin writes a letter setting out the DMK's position"},
-  s:{ta:"தொகுதி மறுவரையறை தொடர்பான கட்சியின் நிலைப்பாட்டை விளக்கி முதல்வர் கடிதம் எழுதியுள்ளார்.",en:"The Chief Minister has written explaining the party's stand on constituency delimitation."},
-  b:{ta:"மக்கள்தொகை அடிப்படையிலான மறுவரையறை தென்மாநிலங்களுக்குப் பாதகமாக அமையக் கூடாது என்பதை கடிதத்தில் வலியுறுத்தியுள்ளார்.",en:"The letter stresses that a population-based redraw must not disadvantage the southern states."}},
- {cat:"local",src:"Maalai Malar",time:{ta:"4 மணி நேரம் முன்",en:"4h ago"},dur:28,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"திருப்பூரில் சிலிண்டர் தீ விபத்தில் குடிசை, பைக் எரிந்து நாசம்",en:"Cylinder fire in Tiruppur destroys a hut and a parked bike"},
-  s:{ta:"தீ விபத்தில் குடிசை முழுவதும் எரிந்து சாம்பலானது; உள்ளே நிறுத்தி வைக்கப்பட்டிருந்த இருசக்கர வாகனமும் தீக்கிரையானது.",en:"The hut was burned to ash and a two-wheeler parked inside was gutted in the blaze."},
-  b:{ta:"சமையல் எரிவாயு சிலிண்டரில் ஏற்பட்ட கசிவே தீ விபத்துக்குக் காரணம் எனத் தீயணைப்புத் துறை கூறியது; உயிரிழப்பு இல்லை.",en:"Fire officials said a leak in a cooking-gas cylinder caused the blaze; there were no casualties."}},
- {cat:"government",src:"Dinakaran",time:{ta:"4 மணி நேரம் முன்",en:"4h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"ரயில்வேயில் ஐடிஐ முடித்தவர்களுக்கு அப்ரண்டிஸ் பயிற்சி: 4,651 காலியிடங்கள்",en:"Railway apprenticeships for ITI graduates: 4,651 vacancies"},
-  s:{ta:"ஐடிஐ தேர்ச்சி பெற்றவர்களுக்கு ரயில்வே அப்ரண்டிஸ் பயிற்சிக்கு 4,651 காலியிடங்கள் அறிவிக்கப்பட்டுள்ளன.",en:"The railways have announced 4,651 apprenticeship vacancies for ITI-qualified candidates."},
-  b:{ta:"ஆன்லைனில் விண்ணப்பிக்கலாம்; தேர்வு முறை, வயது வரம்பு உள்ளிட்ட விவரங்கள் அறிவிப்பில் வெளியிடப்பட்டுள்ளன.",en:"Applications are online; the notice lists the selection process, age limits and other details."}},
- {cat:"government",src:"Dinamalar",time:{ta:"5 மணி நேரம் முன்",en:"5h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"சென்னையில் தீவிர கொசு ஒழிப்பு முகாம் — அமைச்சர் அருண்ராஜ் தொடங்கி வைத்தார்",en:"Minister Arunraj launches an intensive mosquito-control drive in Chennai"},
-  s:{ta:"காய்ச்சல் பரவலைத் தடுக்க நகரம் முழுவதும் கொசு ஒழிப்பு நடவடிக்கைகள் தீவிரப்படுத்தப்பட்டுள்ளன.",en:"City-wide mosquito-control measures have been stepped up to curb the spread of fever."},
-  b:{ta:"தேங்கி நிற்கும் நீரை அகற்றவும், வீடுகளில் முன்னெச்சரிக்கை நடவடிக்கைகளை மேற்கொள்ளவும் பொதுமக்களுக்கு அறிவுறுத்தல் விடுக்கப்பட்டது.",en:"Residents were urged to clear stagnant water and take preventive steps at home."}},
- {cat:"politics",src:"Vikatan",time:{ta:"3 மணி நேரம் முன்",en:"3h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"ஆளூர் ஷாநவாஸ் தி.மு.க.வில் இணைந்தார் — கட்சித் தலைமை நிகழ்ச்சியில் பங்கேற்பு",en:"Alur Shahnawaz joins the DMK at a party leadership event"},
-  s:{ta:"கட்சித் தலைமை நடத்திய நிகழ்ச்சியில் கலந்துகொண்டு அவர் கட்சியில் இணைந்தார்.",en:"He joined the party at an event hosted by its leadership."},
-  b:{ta:"அவரது வருகை தொகுதி அளவில் கட்சியை வலுப்படுத்தும் என நிர்வாகிகள் தெரிவித்தனர்.",en:"Office-bearers said his entry would strengthen the party at the constituency level."}},
- {cat:"transport",src:"Hindu Tamil",time:{ta:"5 மணி நேரம் முன்",en:"5h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"வழக்கறிஞர் படுகொலையைக் கண்டித்து அடுத்தடுத்து ஆர்ப்பாட்டம்",en:"Protests continue in condemnation of a lawyer's murder"},
-  s:{ta:"குற்றவாளிகளை உடனடியாகக் கைது செய்யக் கோரி வழக்கறிஞர்கள் போராட்டத்தில் ஈடுபட்டனர்.",en:"Lawyers held demonstrations demanding the immediate arrest of those responsible."},
-  b:{ta:"பல்வேறு நீதிமன்ற வளாகங்களில் வேலைநிறுத்தம் அனுசரிக்கப்பட்டது; பாதுகாப்பு கோரிக்கைகளும் முன்வைக்கப்பட்டன.",en:"Work was suspended at several court complexes, and demands for better protection were raised."}},
- {cat:"politics",src:"Dinamani",time:{ta:"6 மணி நேரம் முன்",en:"6h ago"},dur:30,read:{ta:"2 நிமிட வாசிப்பு",en:"2 min read"},
-  h:{ta:"'எந்தப் பிரச்னை பற்றியும் கவலைப்படாமல் சுற்றுப்பயணம்' — முதல்வரை விமர்சித்த நயினார்",en:"'Touring without a care for any problem' — Nainar criticises the Chief Minister"},
-  s:{ta:"மாநிலத்தின் பிரச்னைகளைப் புறக்கணித்து சுற்றுப்பயணம் மேற்கொள்வதாக எதிர்க்கட்சித் தலைவர் விமர்சித்தார்.",en:"The opposition leader accused the CM of touring while ignoring the state's problems."},
-  b:{ta:"அரசின் நிர்வாகம் குறித்து தொடர்ச்சியான கேள்விகளை எழுப்பிய அவர், மக்கள் பிரச்னைகளுக்கு முன்னுரிமை தர வேண்டும் எனக் கூறினார்.",en:"Raising a series of questions about governance, he said people's problems must come first."}},
- {cat:"government",src:"Maalai Malar",time:{ta:"7 மணி நேரம் முன்",en:"7h ago"},dur:30,read:{ta:"1 நிமிட வாசிப்பு",en:"1 min read"},
-  h:{ta:"சிக்கந்தர் தர்கா வழக்கு: உச்ச நீதிமன்றம் பரபரப்பு உத்தரவு",en:"Sikandar Dargah case: Supreme Court issues a significant order"},
-  s:{ta:"வழக்கில் உச்ச நீதிமன்றம் பிறப்பித்த உத்தரவு பரவலான கவனத்தை ஈர்த்துள்ளது.",en:"The Supreme Court's order in the case has drawn wide attention."},
-  b:{ta:"தற்போதைய நிலையை அப்படியே பராமரிக்குமாறு நீதிமன்றம் உத்தரவிட்டது; அடுத்த விசாரணைக்கு தேதி குறிக்கப்பட்டது.",en:"The court ordered that the status quo be maintained and set a date for the next hearing."}},
-];
-
-const T={
- ta:{home:"முகப்பு",paper:"செய்தித்தாள்",audio:"ஒலி",saved:"சேமித்தவை",profile:"சுயவிவரம்",
-  eyebrow:"தமிழக செய்திகள் · ஒலி ஓட்டம்",greetM:"காலை வணக்கம், Demo",sub:(n,m)=>n+" செய்திகள் · சுமார் "+m+" நிமிடம்",
-  heroLive:"நேரலை ஓட்டம்",heroTitle:"இன்றைய செய்திகள், தானாக ஒலிக்கும் ஓட்டமாக",heroText:"ஒரு முறை இயக்கினால் போதும் — செய்திகள் ஒன்றன்பின் ஒன்றாக ஒலிக்கும். தேவைப்பட்டால் வழிநடத்துங்கள்.",heroBtn:"ஓட்டத்தைத் தொடங்கு",
-  topStory:"முதன்மை செய்தி",orbit:"உங்கள் சுற்றுவட்டத்தில்",playAll:"அனைத்தையும் இயக்கு",listen:"கேள்",read:"படிக்க",
-  paperH:"இன்றைய பதிப்பு",audioH:"ஒலி செய்திகள்",savedH:"சேமித்த செய்திகள்",
-  emptySaved:"இன்னும் எதுவும் சேமிக்கப்படவில்லை",emptySavedP:"ஏதேனும் செய்தியில் சேமி பொத்தானை அழுத்துங்கள்; அவை இங்கே தோன்றும்.",
-  upnext:"அடுத்து",min:"நிமிடம்",flow:"இன்றைய ஓட்டம்",rem:v=>v+" மீதம்",
-  open:"மூல செய்தியைத் திற",copied:"தலைப்பு நகலெடுக்கப்பட்டது",tell:"விரிவாகச் சொல்",topic:"தலைப்பைத் தாண்டு",like:"விருப்பம்",save:"சேமி",
-  queueT:"ஓட்டத் தொகுப்பு",queueS:"எந்தச் செய்திக்கும் தாவுங்கள்",jumped:"அந்தச் செய்திக்குத் தாவியது",skippedTopic:"தலைப்பு தாண்டப்பட்டது",
-  all:"அனைத்தும்",stHeard:"கேட்டவை",stSaved:"சேமித்தவை",stLiked:"விருப்பம்",pSaved:"சேமித்த செய்திகள்",pSavedD:"பிறகு கேட்க வைத்தவை",
-  pLang:"மொழி",pLangD:"படிப்பு & குரல்",pTheme:"தோற்றம்",pThemeD:"இருள் / ஒளி",pLogout:"வெளியேறு",logout:"இது டெமோ கணக்கு",ver:"மேம்பட்ட பதிப்பு",dark:"இரவு",light:"காகிதம்"},
- en:{home:"Home",paper:"Paper",audio:"Audio",saved:"Saved",profile:"Profile",
-  eyebrow:"Tamil Nadu news · audio flow",greetM:"Good morning, Demo",sub:(n,m)=>n+" stories · about "+m+" min",
-  heroLive:"Live flow",heroTitle:"Today's news, as one hands-free flow",heroText:"Press play once — stories run one after another. Steer only when you want to.",heroBtn:"Start the flow",
-  topStory:"Top story",orbit:"In your orbit",playAll:"Play all",listen:"Listen",read:"Read",
-  paperH:"Today's edition",audioH:"Audio news",savedH:"Saved stories",
-  emptySaved:"Nothing saved yet",emptySavedP:"Tap Save on any story and it will show up here to listen later.",
-  upnext:"Up next",min:"min",flow:"Today's flow",rem:v=>v+" left",
-  open:"Open the source report",copied:"Headline copied",tell:"Tell me more",topic:"Skip topic",like:"Like",save:"Save",
-  queueT:"Flow queue",queueS:"Jump to any story",jumped:"Jumped to that story",skippedTopic:"Skipped the topic",
-  all:"All",stHeard:"Heard",stSaved:"Saved",stLiked:"Liked",pSaved:"Saved articles",pSavedD:"Kept to listen later",
-  pLang:"Language",pLangD:"Reading & voice",pTheme:"Appearance",pThemeD:"Night / Paper",pLogout:"Log out",logout:"This is a demo account",ver:"Advanced edition",dark:"Night",light:"Paper"},
+const CATS={
+  politics:{ta:"அரசியல்",en:"Politics"}, government:{ta:"ஆட்சி",en:"Government"},
+  crime:{ta:"குற்றம்",en:"Crime"},      weather:{ta:"வானிலை",en:"Weather"},
+  education:{ta:"கல்வி",en:"Education"},transport:{ta:"போக்குவரத்து",en:"Transport"},
+  local:{ta:"உள்ளூர்",en:"Local"}
 };
 
-/* ---- state ---- */
-let lang="ta", theme="light", filter="all", route="home", speed=1;
-const SPEEDS=[1,1.25,1.5,1.75,2,0.75];
-const saved=new Set(), liked=new Set(), heard=new Set();
-try{ const r=JSON.parse(localStorage.getItem("kural-v4")||"{}");
-  if(r.lang)lang=r.lang; if(r.theme)theme=r.theme; if(r.speed)speed=r.speed;
-  (r.saved||[]).forEach(i=>saved.add(i)); (r.liked||[]).forEach(i=>liked.add(i)); (r.heard||[]).forEach(i=>heard.add(i));
-}catch(e){}
-function persist(){ try{ localStorage.setItem("kural-v4",JSON.stringify({lang,theme,speed,saved:[...saved],liked:[...liked],heard:[...heard]})); }catch(e){} }
-const fmt=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
-const totalMin=ids=>Math.max(1,Math.round(ids.reduce((a,i)=>a+STORIES[i].dur,0)/60));
-const svgPlay='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg>';
-const svgPause='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+/* Each story is a SEGMENT: headline → summary → Q&A (most important first)
+   → closing context. Depth truncates it; it is never a different story. */
+const STORIES=[
+{cat:"weather",src:"News7 Tamil",art:"rain",time:{ta:"1 மணி நேரம் முன்",en:"1h ago"},
+ h:{ta:"'காணி' புயல் கடலில் வலுப்பெறுகிறது; தமிழக கடலோரத்தில் எச்சரிக்கை",
+    en:"Cyclone Kaani is strengthening at sea, and coastal Tamil Nadu is on alert"},
+ s:{ta:"கடலோர மாவட்டங்களில் கனமழைக்கு வாய்ப்பு உள்ளது; மீனவர்கள் கடலுக்குச் செல்ல வேண்டாம் என அறிவுறுத்தப்பட்டுள்ளனர்.",
+    en:"Heavy rain is likely across the coastal districts, and fishermen have been advised not to put out to sea."},
+ qa:[{q:{ta:"எந்த மாவட்டங்கள் கவனத்தில் உள்ளன?",en:"Which districts are being watched?"},
+      a:{ta:"கடலோர மாவட்டங்கள் முழுவதும் கனமழைக்கான வாய்ப்பு உள்ளது என வானிலை மையம் தெரிவித்துள்ளது.",
+         en:"The weather office says heavy rain is possible right along the coastal belt."}},
+     {q:{ta:"அடுத்து என்ன நடக்கும்?",en:"What happens next?"},
+      a:{ta:"அடுத்த 48 மணி நேரத்தில் புயல் மேலும் வலுப்பெறும் என்று வானிலை மையம் கணித்துள்ளது.",
+         en:"Forecasters expect the system to keep strengthening over the next forty-eight hours."}},
+     {q:{ta:"பொதுமக்களுக்கு என்ன அறிவுறுத்தல்?",en:"What are people being told to do?"},
+      a:{ta:"அவசியமின்றி வெளியே செல்ல வேண்டாம் என்றும், கடலோரப் பகுதி மக்கள் எச்சரிக்கையாக இருக்க வேண்டும் என்றும் கூறப்பட்டுள்ளது.",
+         en:"Avoid non-essential travel, and stay alert if you live near the shore."}}],
+ ctx:{ta:"மீனவர்களுக்கான எச்சரிக்கை தொடர்ந்து அமலில் இருக்கும்; நிலைமை மாறினால் புதிய அறிவிப்பு வெளியிடப்படும்.",
+      en:"The advisory for fishermen stays in force, and a fresh bulletin follows if the picture changes."}},
 
-(function(){ const d=new Date(); $("#homeDate").textContent=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}).toUpperCase();
-  $("#heroClock") && ($("#heroClock").textContent=d.toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase()+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})); })();
+{cat:"education",src:"Indian Express Tamil",art:"election",time:{ta:"2 மணி நேரம் முன்",en:"2h ago"},
+ h:{ta:"158 பி.எட். கல்லூரிகளில் 24-க்கு மட்டுமே அனுமதி; விவரங்களை வெளியிடக் கோரிக்கை",
+    en:"Only 24 of 158 B.Ed colleges were cleared, and campaigners want the inspection details published"},
+ s:{ta:"தமிழ்நாட்டில் 134 தனியார் பி.எட். கல்லூரிகளுக்கு 2026–2027 கல்வியாண்டில் மாணவர் சேர்க்கைக்கு அனுமதி மறுக்கப்பட்டது.",
+    en:"A hundred and thirty-four private B.Ed colleges were refused admissions for the 2026–27 year over inspection failings."},
+ qa:[{q:{ta:"எத்தனை கல்லூரிகள் தேர்ச்சி பெற்றன?",en:"How many colleges passed?"},
+      a:{ta:"ஆய்வு செய்யப்பட்ட 158 கல்லூரிகளில் 24 மட்டுமே அனுமதி பெற்றன.",
+         en:"Of the hundred and fifty-eight inspected, just twenty-four were cleared."}},
+     {q:{ta:"கோரிக்கை என்ன?",en:"What is being demanded?"},
+      a:{ta:"ஆய்வின்போது கண்டறியப்பட்ட குறைபாடுகள் குறித்த முழு விவரங்களையும் பல்கலைக்கழகமும் அரசும் வெளியிட வேண்டும் என அறப்போர் இயக்கம் கோரியுள்ளது.",
+         en:"Arappor Iyakkam wants the university and the state to publish the full findings on what the inspections found."}},
+     {q:{ta:"மாணவர்களுக்கு இதன் பொருள் என்ன?",en:"What does this mean for students?"},
+      a:{ta:"அனுமதி மறுக்கப்பட்ட கல்லூரிகளில் இந்த ஆண்டு புதிய சேர்க்கை நடைபெறாது.",
+         en:"The colleges that were refused cannot take new students this year."}}],
+ ctx:{ta:"விதிமீறல்கள் குறித்த விவரங்கள் வெளியானால் மட்டுமே ஆய்வு முறை வெளிப்படையானதாக இருக்கும் என்பது கோரிக்கையின் மையம்.",
+      en:"The argument is that the inspection process is only as credible as the findings it is willing to publish."}},
 
-/* seeded waveform heights per story */
-function waveHeights(seed,n){ let x=seed*9301+49297; const out=[]; for(let i=0;i<n;i++){ x=(x*9301+49297)%233280; const r=x/233280; const env=Math.sin(Math.PI*i/n); out.push(0.18+ (0.2+0.8*r)*0.82*(0.5+0.5*env)); } return out; }
+{cat:"government",src:"Maalai Malar",art:"farm",time:{ta:"3 மணி நேரம் முன்",en:"3h ago"},
+ h:{ta:"சூரிய மின் உற்பத்தித் திட்டத்துக்கு தமிழக அரசின் புதிய நடைமுறைகள்",
+    en:"Tamil Nadu sets new rules for its solar power scheme"},
+ s:{ta:"ஒவ்வொரு மெகாவாட் உற்பத்தித் திறனுக்கும் குறைந்தபட்சம் ரூ.1.5 கோடி நிதி வைத்திருக்க வேண்டும் என்பது புதிய விதி.",
+    en:"Developers must now hold at least one and a half crore rupees for every megawatt of capacity they plan."},
+ qa:[{q:{ta:"இந்த விதி ஏன் கொண்டுவரப்பட்டது?",en:"Why bring in this rule?"},
+      a:{ta:"சூரிய மின் உற்பத்தியை அதிகரிக்கவும், உற்பத்தியாகும் மின்சாரத்தை மின் தொகுப்புடன் இணைக்கவும் தேவையான கட்டமைப்பை உறுதி செய்யவே எனத் தெரிவிக்கப்பட்டது.",
+         en:"The state says it is to lift solar output and to secure the capacity needed to feed that power into the grid."}},
+     {q:{ta:"யார் அறிவித்தார்?",en:"Who announced it?"},
+      a:{ta:"அமைச்சர் நிர்மல் குமார் இந்த நடைமுறைகளை அறிவித்தார்.",
+         en:"Minister Nirmal Kumar set out the new norms."}}],
+ ctx:{ta:"நிதித் தகுதி நிபந்தனை, திட்டங்களை முடிக்கும் திறன் உள்ள நிறுவனங்களை மட்டும் தேர்வு செய்ய உதவும் எனக் கருதப்படுகிறது.",
+      en:"The financial threshold is meant to filter for developers who can actually finish what they start."}},
 
-/* ---- cards ---- */
-function storyCard(i){ const st=STORIES[i],c=CATS[st.cat]; const d=document.createElement("div"); d.className="card";
-  d.innerHTML=`<div class="cv"><span class="cat"><span class="cat-chip" style="background:${c.a};color:${c.ink}">${c[lang]}</span></span>${artImg(i)}</div>
-    <div class="cd"><h4>${st.h[lang]}</h4><div class="m"><span>${st.src}</span><span class="play">${svgPlay}</span></div></div>`;
-  d.querySelector(".play").onclick=e=>{e.stopPropagation();playTrack(i);}; d.onclick=()=>openReader(i); return d; }
-function featureCard(i){ const st=STORIES[i],c=CATS[st.cat],t=T[lang]; const d=document.createElement("div"); d.className="feature";
-  d.innerHTML=`<div class="cover"><span class="cat"><span class="cat-chip" style="background:${c.a};color:${c.ink}">${c[lang]}</span></span>
-    <span class="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>${fmt(st.dur)}</span>${artImg(i)}</div>
-    <div class="body"><h3>${st.h[lang]}</h3><p class="exc">${st.s[lang]}</p>
-    <div class="meta"><b>${st.src}</b> · ${st.time[lang]} · ${st.read[lang]}</div>
-    <div class="row-actions"><button class="btn btn-accent act-listen">${svgPlay}<span>${t.listen}</span></button>
-      <button class="btn btn-ghost act-read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M8 9h6M8 13h6"/></svg><span>${t.read}</span></button>
-      <button class="icon-pill heart ${liked.has(i)?'on':''} act-like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.35-9.5-8.5C.9 8.5 2.2 5.5 5.2 5.5c1.8 0 3 1 3.8 2.3C9.8 6.5 11 5.5 12.8 5.5c3 0 4.3 3 2.7 6C13 15.65 12 20 12 20Z"/></svg></button>
-      <button class="icon-pill ${saved.has(i)?'on':''} act-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z"/></svg></button></div></div>`;
-  d.querySelector(".act-listen").onclick=()=>playTrack(i); d.querySelector(".act-read").onclick=()=>openReader(i);
-  d.querySelector(".act-like").onclick=e=>{tog(liked,i);e.currentTarget.classList.toggle("on");persist();};
-  d.querySelector(".act-save").onclick=e=>{tog(saved,i);e.currentTarget.classList.toggle("on");persist();};
-  return d; }
-const tog=(set,i)=>set.has(i)?set.delete(i):set.add(i);
+{cat:"crime",src:"Polimer News",art:"election",time:{ta:"6 மணி நேரம் முன்",en:"6h ago"},
+ h:{ta:"கோவை சூலூர் சிறுமி கொலை வழக்கு: முதன்மைக் குற்றவாளிக்கு மரண தண்டனை",
+    en:"Coimbatore Sulur case: the POCSO court sentences the prime accused to death"},
+ s:{ta:"அரிதிலும் அரிதான வழக்கு எனக் குறிப்பிட்டு போக்சோ நீதிமன்றம் முதன்மைக் குற்றவாளிக்கு மரண தண்டனை விதித்தது.",
+    en:"Calling it a rarest-of-rare case, the POCSO court handed the prime accused a death sentence."},
+ qa:[{q:{ta:"நீதிமன்றம் எதை அடிப்படையாகக் கொண்டது?",en:"What did the court rest its decision on?"},
+      a:{ta:"முந்தைய முக்கிய வழக்குகளை மேற்கோள் காட்டி விரிவான தீர்ப்பில் நீதிமன்றம் தண்டனையை உறுதி செய்தது.",
+         en:"It confirmed the sentence in a detailed order that cited earlier landmark judgments."}},
+     {q:{ta:"'அரிதிலும் அரிது' என்றால் என்ன?",en:"What does rarest-of-rare mean here?"},
+      a:{ta:"மரண தண்டனை விதிக்கப்படும் மிகக் குறைவான வழக்குகளை விவரிக்க நீதிமன்றங்கள் பயன்படுத்தும் சொல் இது.",
+         en:"It is the test Indian courts use to mark the narrow set of cases where a death sentence is considered at all."}}],
+ ctx:{ta:"தீர்ப்பு மேல்முறையீட்டுக்கு உட்பட்டது.",
+      en:"The judgment remains open to appeal."}},
 
-function renderChips(container,onPick){ container.innerHTML="";
-  const mk=(key,label,sw,on)=>{const b=document.createElement("button");b.className="chip"+(on?" on":"");b.innerHTML=(sw?`<span class="sw" style="background:${sw}"></span>`:"")+label;b.onclick=()=>onPick(key);return b;};
-  container.appendChild(mk("all",T[lang].all,"var(--accent)",filter==="all"));
-  Object.keys(CATS).forEach(cat=>container.appendChild(mk(cat,CATS[cat][lang],CATS[cat].a,filter===cat))); }
+{cat:"politics",src:"News7 Tamil",art:"election",time:{ta:"2 மணி நேரம் முன்",en:"2h ago"},
+ h:{ta:"தொகுதி மறுவரையறை: நிலைப்பாட்டை விளக்கி மு.க.ஸ்டாலின் கடிதம்",
+    en:"Delimitation: Chief Minister Stalin writes setting out the DMK's position"},
+ s:{ta:"தொகுதி மறுவரையறை தொடர்பான கட்சியின் நிலைப்பாட்டை விளக்கி முதல்வர் கடிதம் எழுதியுள்ளார்.",
+    en:"The Chief Minister has written a letter explaining his party's stand on redrawing constituencies."},
+ qa:[{q:{ta:"கடிதத்தின் மையக் கருத்து என்ன?",en:"What is the core of the letter?"},
+      a:{ta:"மக்கள்தொகை அடிப்படையிலான மறுவரையறை தென்மாநிலங்களுக்குப் பாதகமாக அமையக் கூடாது என்பதை அவர் வலியுறுத்தியுள்ளார்.",
+         en:"That a redraw based purely on population must not end up penalising the southern states."}},
+     {q:{ta:"ஏன் இது முக்கியம்?",en:"Why does this matter?"},
+      a:{ta:"மறுவரையறை நாடாளுமன்றத்தில் ஒவ்வொரு மாநிலத்துக்கும் உள்ள இடங்களின் எண்ணிக்கையை மாற்றக்கூடும்.",
+         en:"Delimitation can change how many seats each state holds in Parliament."}}],
+ ctx:{ta:"இந்த விவகாரம் தென் மாநிலங்களுக்கு இடையேயான ஒருங்கிணைந்த நிலைப்பாட்டையும் முன்வைக்கிறது.",
+      en:"It is also becoming a question the southern states are answering together."}},
 
-function renderHome(){ const t=T[lang];
-  $("#homeEyebrow").textContent=t.eyebrow; $("#homeGreet").textContent=t.greetM;
-  const all=STORIES.map((_,i)=>i); $("#homeSub").textContent=t.sub(all.length,totalMin(all));
-  $("#heroLive").textContent=t.heroLive; $("#heroTitle").textContent=t.heroTitle; $("#heroText").textContent=t.heroText; $("#heroBtn").textContent=t.heroBtn;
-  $("#heroCount").textContent=all.length+" · "+totalMin(all)+" "+t.min;
-  $("#topStoryH").textContent=t.topStory; $("#orbitH").textContent=t.orbit; $("#orbitPlayLbl").textContent=t.playAll;
-  renderChips($("#homeChips"),cat=>{filter=cat;go("paper");});
-  const ts=$("#topStory"); ts.innerHTML=""; ts.appendChild(featureCard(0));
-  const g=$("#orbitGrid"); g.innerHTML=""; all.slice(1).forEach(i=>g.appendChild(storyCard(i)));
-  drawHeroWave();
+{cat:"transport",src:"Hindu Tamil",art:"train",time:{ta:"5 மணி நேரம் முன்",en:"5h ago"},
+ h:{ta:"வழக்கறிஞர் படுகொலையைக் கண்டித்து அடுத்தடுத்து ஆர்ப்பாட்டம்",
+    en:"Protests continue over a lawyer's murder"},
+ s:{ta:"குற்றவாளிகளை உடனடியாகக் கைது செய்யக் கோரி வழக்கறிஞர்கள் போராட்டத்தில் ஈடுபட்டனர்.",
+    en:"Lawyers held demonstrations demanding the immediate arrest of those responsible."},
+ qa:[{q:{ta:"எங்கெல்லாம் போராட்டம் நடந்தது?",en:"Where did the protests happen?"},
+      a:{ta:"பல்வேறு நீதிமன்ற வளாகங்களில் வேலைநிறுத்தம் அனுசரிக்கப்பட்டது.",
+         en:"Work was suspended at several court complexes."}},
+     {q:{ta:"வேறு என்ன கோரிக்கைகள்?",en:"What else is being asked for?"},
+      a:{ta:"வழக்கறிஞர்களுக்கான பாதுகாப்பு தொடர்பான கோரிக்கைகளும் முன்வைக்கப்பட்டன.",
+         en:"Demands for better protection for lawyers were raised alongside the arrests."}}],
+ ctx:{ta:"போராட்டங்கள் தொடரும் எனவும், நடவடிக்கை எடுக்கப்படும் வரை விடுவதில்லை எனவும் அறிவிக்கப்பட்டுள்ளது.",
+      en:"Organisers say the protests continue until there is action."}},
+
+{cat:"government",src:"Dinakaran",art:"train",time:{ta:"4 மணி நேரம் முன்",en:"4h ago"},
+ h:{ta:"ரயில்வேயில் ஐ.டி.ஐ. முடித்தவர்களுக்கு அப்ரண்டிஸ் பயிற்சி: 4,651 காலியிடங்கள்",
+    en:"Railway apprenticeships for ITI graduates: 4,651 places"},
+ s:{ta:"ஐ.டி.ஐ. தேர்ச்சி பெற்றவர்களுக்கு ரயில்வே அப்ரண்டிஸ் பயிற்சிக்கு 4,651 காலியிடங்கள் அறிவிக்கப்பட்டுள்ளன.",
+    en:"The railways have announced four thousand six hundred and fifty-one apprenticeship places for ITI-qualified candidates."},
+ qa:[{q:{ta:"எப்படி விண்ணப்பிப்பது?",en:"How do you apply?"},
+      a:{ta:"விண்ணப்பங்கள் ஆன்லைனில் பெறப்படுகின்றன.",
+         en:"Applications are taken online."}},
+     {q:{ta:"வேறு என்ன விவரங்கள் உள்ளன?",en:"What else is in the notice?"},
+      a:{ta:"தேர்வு முறை, வயது வரம்பு உள்ளிட்ட விவரங்கள் அறிவிப்பில் வெளியிடப்பட்டுள்ளன.",
+         en:"It sets out the selection process, the age limits and the rest of the conditions."}}],
+ ctx:{ta:"கடைசித் தேதிக்கு முன் விண்ணப்பிப்பது நல்லது; அறிவிப்பில் உள்ள தகுதி விவரங்களைச் சரிபார்க்கவும்.",
+      en:"Check the eligibility conditions in the notice, and apply before the closing date."}},
+
+{cat:"local",src:"Maalai Malar",art:"farm",time:{ta:"4 மணி நேரம் முன்",en:"4h ago"},
+ h:{ta:"திருப்பூரில் சிலிண்டர் தீ விபத்தில் குடிசையும் இருசக்கர வாகனமும் எரிந்து நாசம்",
+    en:"A cylinder fire in Tiruppur destroys a hut and a parked two-wheeler"},
+ s:{ta:"தீ விபத்தில் குடிசை முழுவதும் எரிந்து சாம்பலானது; உள்ளே நிறுத்தி வைக்கப்பட்டிருந்த இருசக்கர வாகனமும் தீக்கிரையானது.",
+    en:"The hut burned to ash, and a two-wheeler parked inside was gutted."},
+ qa:[{q:{ta:"காரணம் என்ன?",en:"What caused it?"},
+      a:{ta:"சமையல் எரிவாயு சிலிண்டரில் ஏற்பட்ட கசிவே தீ விபத்துக்குக் காரணம் எனத் தீயணைப்புத் துறை கூறியது.",
+         en:"Fire officials put it down to a leak in a cooking-gas cylinder."}},
+     {q:{ta:"உயிரிழப்பு ஏதும் உண்டா?",en:"Was anyone hurt?"},
+      a:{ta:"உயிரிழப்பு எதுவும் இல்லை.",en:"There were no casualties."}}],
+ ctx:{ta:"சிலிண்டர் கசிவு சந்தேகம் இருந்தால் உடனே வால்வை மூடி, வெளியே காற்றோட்டம் உள்ள இடத்தில் வைக்குமாறு அறிவுறுத்தப்படுகிறது.",
+      en:"If you suspect a leak, shut the valve and move the cylinder into open air."}},
+
+{cat:"government",src:"Dinamalar",art:"rain",time:{ta:"5 மணி நேரம் முன்",en:"5h ago"},
+ h:{ta:"சென்னையில் தீவிர கொசு ஒழிப்பு முகாம் தொடங்கியது",
+    en:"An intensive mosquito-control drive begins in Chennai"},
+ s:{ta:"காய்ச்சல் பரவலைத் தடுக்க நகரம் முழுவதும் கொசு ஒழிப்பு நடவடிக்கைகள் தீவிரப்படுத்தப்பட்டுள்ளன.",
+    en:"City-wide mosquito-control work has been stepped up to curb the spread of fever."},
+ qa:[{q:{ta:"பொதுமக்கள் என்ன செய்ய வேண்டும்?",en:"What are residents asked to do?"},
+      a:{ta:"தேங்கி நிற்கும் நீரை அகற்றவும், வீடுகளில் முன்னெச்சரிக்கை நடவடிக்கைகளை மேற்கொள்ளவும் அறிவுறுத்தப்பட்டுள்ளது.",
+         en:"Clear standing water, and take the usual precautions at home."}},
+     {q:{ta:"யார் தொடங்கி வைத்தார்?",en:"Who launched it?"},
+      a:{ta:"அமைச்சர் அருண்ராஜ் முகாமைத் தொடங்கி வைத்தார்.",en:"Minister Arunraj opened the drive."}}],
+ ctx:{ta:"மழைக்காலத்தில் தேங்கும் நீரே கொசுப் பெருக்கத்துக்கு முக்கியக் காரணம்.",
+      en:"Water left standing after the rains is what the mosquitoes breed in."}},
+
+{cat:"politics",src:"Vikatan",art:"election",time:{ta:"3 மணி நேரம் முன்",en:"3h ago"},
+ h:{ta:"ஆளூர் ஷாநவாஸ் தி.மு.க.வில் இணைந்தார்",en:"Alur Shahnawaz joins the DMK"},
+ s:{ta:"கட்சித் தலைமை நடத்திய நிகழ்ச்சியில் கலந்துகொண்டு அவர் கட்சியில் இணைந்தார்.",
+    en:"He joined at an event hosted by the party leadership."},
+ qa:[{q:{ta:"இதன் தாக்கம் என்ன?",en:"What is the effect?"},
+      a:{ta:"அவரது வருகை தொகுதி அளவில் கட்சியை வலுப்படுத்தும் என நிர்வாகிகள் தெரிவித்தனர்.",
+         en:"Office-bearers say it strengthens the party at constituency level."}}],
+ ctx:{ta:"தேர்தல் நெருங்கும் நிலையில் இதுபோன்ற சேர்க்கைகள் தொடரும் எனக் கருதப்படுகிறது.",
+      en:"With an election approaching, more such moves are expected."}},
+
+{cat:"politics",src:"Dinamani",art:"election",time:{ta:"6 மணி நேரம் முன்",en:"6h ago"},
+ h:{ta:"'பிரச்னைகளைக் கண்டுகொள்ளாமல் சுற்றுப்பயணம்' — முதல்வரை விமர்சித்த நயினார்",
+    en:"'Touring without a care for the problems' — Nainar criticises the Chief Minister"},
+ s:{ta:"மாநிலத்தின் பிரச்னைகளைப் புறக்கணித்து சுற்றுப்பயணம் மேற்கொள்வதாக எதிர்க்கட்சித் தலைவர் விமர்சித்தார்.",
+    en:"The opposition leader accused the Chief Minister of touring while the state's problems go unattended."},
+ qa:[{q:{ta:"அவர் என்ன கோரினார்?",en:"What did he call for?"},
+      a:{ta:"மக்கள் பிரச்னைகளுக்கு முன்னுரிமை தர வேண்டும் எனக் கூறினார்.",
+         en:"That people's problems be put first."}}],
+ ctx:{ta:"அரசின் நிர்வாகம் குறித்து அவர் தொடர்ச்சியான கேள்விகளை எழுப்பி வருகிறார்.",
+      en:"He has been pressing a running line of questions about the administration."}},
+
+{cat:"government",src:"Maalai Malar",art:"rain",time:{ta:"7 மணி நேரம் முன்",en:"7h ago"},
+ h:{ta:"சிக்கந்தர் தர்கா வழக்கில் உச்ச நீதிமன்றம் முக்கிய உத்தரவு",
+    en:"The Supreme Court issues a significant order in the Sikandar Dargah case"},
+ s:{ta:"வழக்கில் உச்ச நீதிமன்றம் பிறப்பித்த உத்தரவு பரவலான கவனத்தை ஈர்த்துள்ளது.",
+    en:"The court's order in the case has drawn wide attention."},
+ qa:[{q:{ta:"உத்தரவு என்ன சொல்கிறது?",en:"What does the order say?"},
+      a:{ta:"தற்போதைய நிலையை அப்படியே பராமரிக்குமாறு நீதிமன்றம் உத்தரவிட்டது.",
+         en:"It directs that the status quo be maintained."}},
+     {q:{ta:"அடுத்த கட்டம் என்ன?",en:"What comes next?"},
+      a:{ta:"அடுத்த விசாரணைக்கு தேதி குறிக்கப்பட்டுள்ளது.",en:"A date has been set for the next hearing."}}],
+ ctx:{ta:"அதுவரை தரப்புகள் எந்த மாற்றத்தையும் மேற்கொள்ளக் கூடாது என்பது உத்தரவின் பொருள்.",
+      en:"Until then neither side may change anything on the ground."}}
+];
+
+/* ── copy ──────────────────────────────────────────────────── */
+const T={
+ ta:{deeper:"மேலும் விரிவாக",save:"சேமி",saved:"சேமிக்கப்பட்டது",less:"இது குறைவாக",share:"பகிர்",
+     of:"/",brief:"சுருக்கம்",standard:"வழக்கமான",deep:"ஆழமாக",left:"மீதம்",next:"அடுத்து",
+     coming:"அடுத்து வருபவை",comingSub:"எந்தச் செய்தியையும் தொட்டு அங்கே செல்லலாம். ஓட்டம் தானாகத் தொடரும்.",
+     queued:"ஆழமாகக் கேட்க வரிசையில்",savedT:"சேமித்தவை",noQueue:"ஒரு செய்தியில் “மேலும் விரிவாக” என்றால், அது இப்போது ஓடுவதை நிறுத்தாமல் இங்கே சேரும்.",
+     noSaved:"நீங்கள் சேமிக்கும் செய்திகள் இங்கே தோன்றும்.",transcript:"எழுத்து வடிவம்",
+     all:"எல்லாம்",today:"இன்றைய செய்திகள்",nowPlaying:"இப்போது ஒலிக்கிறது",driving:"ஓட்டுநர் முறை",
+     play:"இயக்கு",pause:"நிறுத்து",prev:"முந்தையது",nextB:"அடுத்தது",min:"நிமிடம்",
+     noVoice:"இந்த உலாவியில் தமிழ்க் குரல் இல்லை. ஓட்டம் அப்படியே தொடரும் — எழுத்து வடிவத்தைத் திறந்து படிக்கலாம்.",
+     copied:"இணைப்பு நகலெடுக்கப்பட்டது",muted:"சரி — இந்த வகை குறைவாகக் காட்டப்படும்",
+     added:"வரிசையில் சேர்க்கப்பட்டது",end:"இன்றைய ஓட்டம் முடிந்தது"},
+ en:{deeper:"Go deeper",save:"Save",saved:"Saved",less:"Less of this",share:"Share",
+     of:"of",brief:"Brief",standard:"Standard",deep:"Deep",left:"left",next:"Next",
+     coming:"What's coming",comingSub:"Tap any story to jump there. The flow keeps going on its own.",
+     queued:"Queued to go deeper",savedT:"Saved",noQueue:"Tapping “Go deeper” on a story adds it here, without stopping what is playing.",
+     noSaved:"Stories you save will show up here.",transcript:"Transcript",
+     all:"All",today:"Today's stories",nowPlaying:"Now playing",driving:"Driving mode",
+     play:"Play",pause:"Pause",prev:"Previous",nextB:"Next",min:"min",
+     noVoice:"This browser has no Tamil voice. The flow keeps running — open the transcript to read along.",
+     copied:"Link copied",muted:"Noted — you'll see less of this",
+     added:"Added to the deeper queue",end:"That's the whole flow for today"}
+};
+const t=k=>T[lang][k];
+
+/* ── state ─────────────────────────────────────────────────── */
+let lang="ta", depth=0, speed=1;
+const saved=new Set(), heard=new Set(), muted=new Set();
+let pending=[];                 // "go deeper" queue — never interrupts
+let filter="all";
+try{const s=JSON.parse(localStorage.getItem("kural-flow")||"{}");
+  if(s.lang)lang=s.lang; if(s.depth!=null)depth=s.depth; if(s.speed)speed=s.speed;
+  (s.saved||[]).forEach(i=>saved.add(i)); (s.muted||[]).forEach(c=>muted.add(c));}catch(e){}
+const persist=()=>{try{localStorage.setItem("kural-flow",JSON.stringify(
+  {lang,depth,speed,saved:[...saved],muted:[...muted]}));}catch(e){}};
+
+/* ── segments: headline → summary → Q&A → context ──────────── */
+function buildScript(st,d){
+  const L=[{role:"h",text:st.h[lang]},{role:"a",text:st.s[lang]}];
+  if(d>=1) (st.qa||[]).forEach(p=>{L.push({role:"q",text:p.q[lang]});L.push({role:"a",text:p.a[lang]})});
+  if(d>=2&&st.ctx) L.push({role:"a",text:st.ctx[lang]});
+  L.forEach(l=>l.dur=lineDur(l.text));
+  return L;
 }
-function drawHeroWave(){ const w=$("#heroWave"); w.innerHTML=""; w.style.cssText="height:40px;display:flex;align-items:center;gap:3px;margin-bottom:18px";
-  const hs=waveHeights(3,46); hs.forEach(h=>{const b=document.createElement("span");b.style.cssText=`flex:1;max-width:5px;border-radius:3px;height:${Math.round(h*100)}%;background:color-mix(in oklab,var(--accent) 60%,var(--fg) 8%);opacity:.5`;w.appendChild(b);}); }
+/* Characters, not words: Tamil packs a clause into one long word, so a
+   words-per-second estimate reads it as four times faster than it is. */
+const CPS=()=>lang==="ta"?12:15.5;
+function lineDur(s){ return Math.max(2.2,(s||"").trim().length/CPS()); }
+const storyDur=(st,d)=>buildScript(st,d).reduce((a,l)=>a+l.dur,0);
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fmtMin=s=>Math.max(1,Math.round(s/60))+" "+t("min");
 
-function renderPaper(){ const t=T[lang]; $("#paperTitle").textContent=t.paper; $("#paperH").textContent=t.paperH;
-  const ids=filter==="all"?STORIES.map((_,i)=>i):STORIES.map((_,i)=>i).filter(i=>STORIES[i].cat===filter);
-  $("#paperCount").textContent=ids.length+" · "+totalMin(ids)+" "+t.min;
-  renderChips($("#paperChips"),cat=>{filter=cat;renderPaper();});
-  const g=$("#paperGrid"); g.innerHTML=""; ids.forEach(i=>g.appendChild(storyCard(i))); }
-
-function renderAudio(){ const t=T[lang]; $("#audioTitle").textContent=t.audio; $("#audioH").textContent=t.audioH; $("#audioPlayLbl").textContent=t.playAll;
-  renderChips($("#audioChips"),cat=>{filter=cat;renderAudio();});
-  const ids=filter==="all"?STORIES.map((_,i)=>i):STORIES.map((_,i)=>i).filter(i=>STORIES[i].cat===filter);
-  const l=$("#audioList"); l.innerHTML="";
-  ids.forEach((i,n)=>{ const st=STORIES[i],c=CATS[st.cat]; const r=document.createElement("div"); r.className="arow"+(current===i&&playing?" playing":"");
-    r.innerHTML=`<span class="n">${String(n+1).padStart(2,"0")}</span><img class="thumb" src="${artSrc(i)}" alt="" style="object-position:${ART[i][1]}">
-      <span class="tx"><span class="h">${st.h[lang]}</span><span class="m">${c[lang]} · ${st.src} · ${fmt(st.dur)}</span></span>
-      <button class="pbtn">${current===i&&playing?svgPause:svgPlay}</button>`;
-    r.querySelector(".pbtn").onclick=e=>{e.stopPropagation();(current===i&&playing)?pauseTrack():playTrack(i);}; r.onclick=()=>openReader(i); l.appendChild(r); }); }
-
-function renderSaved(){ const t=T[lang]; $("#savedTitle").textContent=t.saved; $("#savedH").textContent=t.savedH;
-  const ids=[...saved]; $("#savedCount").textContent=ids.length?ids.length+" · "+totalMin(ids)+" "+t.min:"";
-  const w=$("#savedWrap");
-  if(!ids.length){ w.innerHTML=`<div class="empty"><img class="empty-art" src="illustrations/cricket.svg" alt=""><h3>${t.emptySaved}</h3><p>${t.emptySavedP}</p></div>`; return; }
-  w.innerHTML='<div class="grid" style="margin-top:14px"></div>'; const g=w.querySelector(".grid"); ids.forEach(i=>g.appendChild(storyCard(i))); }
-
-function renderProfile(){ const t=T[lang]; $("#profTitle").textContent=t.profile;
-  $("#stHeard").textContent=heard.size;$("#stHeardK").textContent=t.stHeard;
-  $("#stSaved").textContent=saved.size;$("#stSavedK").textContent=t.stSaved;
-  $("#stLiked").textContent=liked.size;$("#stLikedK").textContent=t.stLiked;
-  $("#pSavedT").textContent=t.pSaved;$("#pSavedD").textContent=t.pSavedD;
-  $("#pLangT").textContent=t.pLang;$("#pLangD").textContent=t.pLangD;
-  $("#pThemeT").textContent=t.pTheme;$("#pThemeD").textContent=t.pThemeD;
-  $("#pLogoutT").textContent=t.pLogout;$("#profVer").textContent=t.ver;
-  $("#pLa").classList.toggle("on",lang==="ta");$("#pEn").classList.toggle("on",lang==="en");
-  $("#pDark").textContent=t.dark;$("#pLight").textContent=t.light;
-  $("#pDark").classList.toggle("on",theme==="dark");$("#pLight").classList.toggle("on",theme==="light"); }
-
-/* ---- playback engine ---- */
-let current=-1, playing=false, elapsed=0, timer=null;
-let voices=[]; function loadV(){ try{voices=speechSynthesis.getVoices()||[];}catch(e){voices=[];} }
-if("speechSynthesis" in window){ loadV(); speechSynthesis.onvoiceschanged=loadV; }
-function speak(i){ if(!("speechSynthesis"in window))return; try{ speechSynthesis.cancel();
-  const st=STORIES[i]; const u=new SpeechSynthesisUtterance(st.h[lang]+". "+st.s[lang]+" "+st.b[lang]);
-  const v=voices.find(v=>(v.lang||"").toLowerCase().startsWith(lang==="ta"?"ta":"en")); if(v){u.voice=v;u.lang=v.lang;}
-  u.rate=Math.min(2,1.0*speed); speechSynthesis.speak(u);}catch(e){} }
-const stopSpeak=()=>{try{speechSynthesis.cancel();}catch(e){}};
-
-function showMini(){ $("#mini").classList.add("show"); }
-function updateMini(){ const st=STORIES[current]; if(!st)return; applyAccent(st.cat); $("#miniTitle").textContent=st.h[lang];
-  $("#miniBar").style.width=(elapsed/st.dur*100)+"%"; $("#miniPlay").innerHTML=playing?svgPause:svgPlay; }
-function tick(){ elapsed+=0.1*speed; const st=STORIES[current];
-  if(elapsed>=st.dur){ heard.add(current); persist(); const nx=nextInFlow(); if(nx!=null){ playTrack(nx);} else { pauseTrack(); elapsed=st.dur; updateMini(); } return; }
-  updateMini(); if(playerOpen()) tickPlayer(); markAudio(); }
-function playTrack(i){ if(current!==i){current=i;elapsed=0;} playing=true; showMini(); updateMini();
-  clearInterval(timer); timer=setInterval(tick,100); speak(i); heard.add(i); persist();
-  if(playerOpen()) syncPlayer(); markAudio(); }
-function pauseTrack(){ playing=false; clearInterval(timer); stopSpeak(); updateMini(); if(playerOpen()) syncPlayPause(); markAudio(); }
-function markAudio(){ if(route==="audio") renderAudio(); }
-$("#miniPlay").onclick=()=>playing?pauseTrack():playTrack(current<0?0:current);
-$("#miniClose").onclick=()=>{pauseTrack();$("#mini").classList.remove("show");current=-1;};
-$("#miniOpen").onclick=()=>openPlayer(current<0?0:current);
-
-/* ---- player (flow) ---- */
-let flow=STORIES.map((_,i)=>i), fi=0;
-const playerOpen=()=>$("#player").classList.contains("show");
-function buildFlow(){ flow=filter==="all"?STORIES.map((_,i)=>i):STORIES.map((_,k)=>k).filter(k=>STORIES[k].cat===filter); if(!flow.length)flow=STORIES.map((_,i)=>i); }
-function nextInFlow(){ const pos=flow.indexOf(current); return pos>=0&&pos<flow.length-1?flow[pos+1]:null; }
-function openPlayer(i){ buildFlow(); const want=(i==null?current:i); fi=Math.max(0,flow.indexOf(want<0?flow[0]:want)); current=flow[fi];
-  $("#player").classList.add("show"); renderPlayer(true); playTrack(current); syncPlayer(); }
-$("#playerClose").onclick=()=>$("#player").classList.remove("show");
-const curF=()=>STORIES[flow[fi]];
-const applyAccent=cat=>{ for(const el of [$("#player"),$("#mini")]){ el.style.setProperty("--accent",CATS[cat].a); el.style.setProperty("--accent-ink",CATS[cat].ink); el.style.setProperty("--accent-soft","color-mix(in oklab,"+CATS[cat].a+" 14%,transparent)"); } };
-
-/* transcript sentences with timing */
-function buildTranscript(st){ const text=[st.h[lang], st.s[lang], st.b[lang]].join(" ");
-  const parts=text.split(/(?<=[.?!।])\s+/u).filter(x=>x.trim().length>1);
-  const totalChars=parts.reduce((a,p)=>a+p.length,0)||1; let acc=0; const out=[];
-  parts.forEach(p=>{ const start=acc/totalChars*st.dur; acc+=p.length; const end=acc/totalChars*st.dur; out.push({text:p.trim(),start,end}); });
-  return out; }
-let transcript=[];
-function renderTranscript(){ const box=$("#transcript"); box.innerHTML=""; transcript.forEach((l,idx)=>{ const p=document.createElement("p"); p.textContent=l.text; p.dataset.i=idx; box.appendChild(p); }); }
-function updateTranscript(){ const box=$("#transcript"); let active=-1;
-  for(let i=0;i<transcript.length;i++){ if(elapsed>=transcript[i].start) active=i; }
-  [...box.children].forEach((p,i)=>{ p.classList.toggle("on",i===active); p.classList.toggle("past",i<active); });
-  const el=box.children[active]; if(el){ const top=el.offsetTop-box.offsetTop-box.clientHeight/2+el.clientHeight/2; box.scrollTo({top,behavior:"smooth"}); } }
-
-/* chapters */
-function renderChapters(){ const c=$("#chapters"); c.innerHTML=""; flow.forEach((_,i)=>{ const d=document.createElement("button"); d.className="cap"+(i<fi?" done":""); const f=document.createElement("i"); if(i===fi)f.style.width=(elapsed/curF().dur*100)+"%"; d.appendChild(f); d.onclick=()=>{fi=i;playTrack(flow[fi]);}; c.appendChild(d); }); }
-
-/* waveform scrubber */
-let waveBars=[];
-function renderScrub(){ const sc=$("#scrub"); [...sc.querySelectorAll(".wb")].forEach(x=>x.remove());
-  const hs=waveHeights(flow[fi]+7,56); waveBars=[]; hs.forEach(h=>{ const b=document.createElement("span"); b.className="wb"; b.style.height=Math.round(h*100)+"%"; sc.insertBefore(b,$("#playHead")); waveBars.push(b); }); }
-function updateScrub(){ const st=curF(); const frac=Math.min(1,elapsed/st.dur); const n=waveBars.length;
-  waveBars.forEach((b,i)=>b.classList.toggle("on",i/n<=frac)); $("#playHead").style.left=(frac*100)+"%"; }
-function seekFromX(clientX){ const sc=$("#scrub"); const r=sc.getBoundingClientRect(); const frac=Math.min(1,Math.max(0,(clientX-r.left)/r.width));
-  elapsed=frac*curF().dur; updateScrub(); updateTranscript(); $("#pnow").textContent=fmt(elapsed); $("#prem").textContent=T[lang].rem(fmt((curF().dur-elapsed)/speed)); renderChapters(); updateMini(); if(playing)speak(flow[fi]); }
-(function(){ const sc=$("#scrub"); let down=false;
-  sc.addEventListener("pointerdown",e=>{down=true;sc.setPointerCapture(e.pointerId);seekFromX(e.clientX);});
-  sc.addEventListener("pointermove",e=>{if(down)seekFromX(e.clientX);});
-  sc.addEventListener("pointerup",()=>down=false); sc.addEventListener("pointercancel",()=>down=false); })();
-
-function renderPlayer(enter){ const st=curF(),c=CATS[st.cat],t=T[lang]; applyAccent(st.cat);
-  $("#flowLabel").textContent=t.flow; $("#pchip").textContent=c[lang]; $("#pchip").style.background=c.a; $("#pchip").style.color=c.ink;
-  $("#psrc").innerHTML=`<b>${st.src}</b> · ${st.time[lang]}`;
-  $("#phead").textContent=st.h[lang];
-  $("#partImg").src=artSrc(flow[fi]); $("#partImg").style.objectPosition=ART[flow[fi]][1];
-  transcript=buildTranscript(st); renderTranscript();
-  renderScrub(); updateScrub();
-  $("#pdur").textContent=fmt(st.dur); $("#pnow").textContent=fmt(elapsed); $("#prem").textContent=t.rem(fmt((st.dur-elapsed)/speed));
-  $("#speedBtn").textContent=speed.toFixed(2).replace(/0$/,"")+"×";
-  $("#sTellL").textContent=t.tell; $("#sTopicL").textContent=t.topic; $("#sLikeL").textContent=t.like; $("#sSaveL").textContent=t.save;
-  $("#sLike").classList.toggle("on",liked.has(flow[fi])); $("#sSave").classList.toggle("on",saved.has(flow[fi]));
-  const nx=flow[(fi+1)%flow.length]; $("#pupLabel").textContent=t.upnext; $("#pupTitle").textContent=STORIES[nx].h[lang];
-  $("#qPos").textContent=fi+1; $("#qTotal").textContent=flow.length;
-  const left=flow.slice(fi).reduce((a,i)=>a+STORIES[i].dur,0)-elapsed; $("#qLeft").textContent=Math.max(1,Math.round(left/60))+" "+t.min;
-  renderChapters(); updateTranscript();
-  if(enter){ for(const h of [$("#phead"),$("#part")]){ h.style.animation="none"; void h.offsetWidth; h.style.animation="rise .45s cubic-bezier(.2,.7,.2,1)"; } }
+/* ── the flow ──────────────────────────────────────────────── */
+let flow=[];
+function buildFlow(){
+  flow=STORIES.map((_,i)=>i).filter(i=>!muted.has(STORIES[i].cat));
+  if(filter!=="all") flow=flow.filter(i=>STORIES[i].cat===filter);
+  if(!flow.length) flow=STORIES.map((_,i)=>i);
+  if(pos>=flow.length) pos=0;
 }
-function tickPlayer(){ const st=curF(); $("#pnow").textContent=fmt(elapsed); $("#prem").textContent=T[lang].rem(fmt((st.dur-elapsed)/speed));
-  updateScrub(); updateTranscript(); const f=$("#chapters").children[fi]; if(f)f.firstChild.style.width=(elapsed/st.dur*100)+"%"; }
-function syncPlayPause(){ $("#player").classList.toggle("playing",playing); $("#pplay").classList.toggle("playing",playing); $("#pplayIcon").innerHTML=playing?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M8 5v14l11-7L8 5Z"/>'; }
-function syncPlayer(){ fi=Math.max(0,flow.indexOf(current)); renderPlayer(true); syncPlayPause(); }
-$("#pplay").onclick=()=>playing?pauseTrack():playTrack(flow[fi]);
-$("#pprev").onclick=()=>{ if(elapsed>2){elapsed=0;renderPlayer(false);if(playing)speak(flow[fi]);return;} fi=(fi-1+flow.length)%flow.length; playTrack(flow[fi]); };
-$("#pnext").onclick=()=>{ fi=(fi+1)%flow.length; playTrack(flow[fi]); };
-$("#pupnext").onclick=()=>$("#pnext").click();
-$("#back15").onclick=()=>{ elapsed=Math.max(0,elapsed-15); renderPlayer(false); if(playing)speak(flow[fi]); };
-$("#fwd15").onclick=()=>{ elapsed=Math.min(curF().dur-0.1,elapsed+15); tickPlayer(); };
-$("#speedBtn").onclick=()=>{ speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]; persist(); $("#speedBtn").textContent=speed.toFixed(2).replace(/0$/,"")+"×"; if(playing)speak(flow[fi]); };
-$("#sTell").onclick=()=>openReader(flow[fi]);
-$("#sTopic").onclick=()=>{ const cat=curF().cat; let p=fi; while(p<flow.length&&STORIES[flow[p]].cat===cat)p++; if(p>=flow.length)p=0; fi=p; playTrack(flow[fi]); toast(T[lang].skippedTopic); };
-$("#sLike").onclick=()=>{ tog(liked,flow[fi]); persist(); renderPlayer(false); };
-$("#sSave").onclick=()=>{ tog(saved,flow[fi]); persist(); renderPlayer(false); };
-$("#sShare").onclick=()=>share(curF());
 
-/* queue sheet */
-function openQueue(){ const t=T[lang]; $("#qTitle").textContent=t.queueT; $("#qSub").textContent=t.queueS;
-  const l=$("#queueList"); l.innerHTML="";
-  flow.forEach((id,i)=>{ const st=STORIES[id],c=CATS[st.cat]; const r=document.createElement("button"); r.className="qrow"+(i===fi?" on":"");
-    r.innerHTML=`<span class="qn">${String(i+1).padStart(2,"0")}</span><img class="thumb" src="${artSrc(id)}" alt="" style="object-position:${ART[id][1]}"><span class="qt"><span class="h">${st.h[lang]}</span><span class="m">${c[lang]} · ${fmt(st.dur)}</span></span>`;
-    r.onclick=()=>{ fi=i; playTrack(flow[fi]); closeSheet(); }; l.appendChild(r); });
-  $("#scrim").classList.add("show"); $("#queueSheet").classList.add("show"); }
-function closeSheet(){ $("#scrim").classList.remove("show"); $("#queueSheet").classList.remove("show"); }
-$("#queueBtn").onclick=openQueue; $("#scrim").onclick=closeSheet;
+/* ── engine ────────────────────────────────────────────────── */
+let pos=0;            // index into flow
+let script=[], li=0, lineT=0, playing=false, deepOnce=false, lastEnded=-1;
+let raf=null, prev=0, beating=false, beatT=0;
+const BEAT=1.7;       // the deliberate pause that invites steering
+const curId=()=>flow[pos];
+const curStory=()=>STORIES[curId()];
+const curDepth=()=>deepOnce?2:depth;
 
-/* reader */
-function openReader(i){ const st=STORIES[i],c=CATS[st.cat],t=T[lang];
-  $("#rcover").innerHTML=artImg(i); $("#rchip").textContent=c[lang]; $("#rchip").style.background=c.a; $("#rchip").style.color=c.ink;
-  $("#rhead").textContent=st.h[lang]; $("#rby").innerHTML=`<b>${st.src}</b> · ${st.time[lang]} · ${st.read[lang]}`;
-  $("#rlead").textContent=st.s[lang]; $("#rbody").textContent=st.b[lang]; $("#rlistenL").textContent=t.listen; $("#ropenL").textContent=t.open;
-  $("#rlisten").onclick=()=>playTrack(i); heard.add(i); persist(); $("#reader").classList.add("show"); }
-$("#readClose").onclick=()=>$("#reader").classList.remove("show");
+/* speech */
+let voices=[],vA=null,vQ=null,speechOK=false,warned=false,usingSpeech=false,keep=null;
+function pickVoices(){
+  try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}
+  const want=lang==="ta"?"ta":"en";
+  let m=voices.filter(v=>(v.lang||"").toLowerCase().startsWith(want));
+  if(!m.length&&want==="ta") m=voices.filter(v=>/tamil/i.test(v.name||""));
+  speechOK=m.length>0; vA=m[0]||null; vQ=m[1]||m[0]||null;
+}
+if("speechSynthesis"in window){ pickVoices(); speechSynthesis.onvoiceschanged=()=>{pickVoices();paintSilent()} }
 
-/* share / toast */
-let toT=null; function toast(m){ const el=$("#toast"); el.textContent=m; el.style.opacity="1"; clearTimeout(toT); toT=setTimeout(()=>el.style.opacity="0",1700); }
-async function share(st){ const txt=st.h[lang]+" — KURAL"; try{ await navigator.clipboard.writeText(txt); toast(T[lang].copied);}catch(e){ toast(txt);} }
+function speakLine(l,done){
+  usingSpeech=false;
+  if(!("speechSynthesis"in window)||!speechOK) return false;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(l.text);
+    u.voice=l.role==="q"?vQ:vA; u.lang=u.voice?u.voice.lang:(lang==="ta"?"ta-IN":"en-IN");
+    u.rate=speed*(l.role==="q"?1.04:1); u.pitch=l.role==="q"?1.14:.96;
+    u.onend=()=>{ if(usingSpeech) done() };
+    u.onerror=()=>{ usingSpeech=false };
+    speechSynthesis.speak(u); usingSpeech=true;
+    clearInterval(keep);
+    keep=setInterval(()=>{ try{ if(speechSynthesis.speaking&&!speechSynthesis.paused){
+      speechSynthesis.pause();speechSynthesis.resume();} }catch(e){} },9000);
+    return true;
+  }catch(e){ return false }
+}
+const hush=()=>{ usingSpeech=false; clearInterval(keep); try{speechSynthesis.cancel()}catch(e){} };
 
-/* lang / theme */
-function setLang(l){ lang=l; shell.dataset.lang=l; document.documentElement.lang=l;
-  $("#lt").classList.toggle("on",l==="ta");$("#le").classList.toggle("on",l==="en");
-  $$(".lt2").forEach(b=>b.classList.toggle("on",l==="ta"));$$(".le2").forEach(b=>b.classList.toggle("on",l==="en"));
-  $$(".nl").forEach(s=>s.textContent=T[l][s.dataset.k]); persist(); renderAll(); if(playing)speak(flow[fi]); }
-$("#lt").onclick=()=>setLang("ta");$("#le").onclick=()=>setLang("en");
-$$(".lt2").forEach(b=>b.onclick=()=>setLang("ta"));$$(".le2").forEach(b=>b.onclick=()=>setLang("en"));
-$("#pLa").onclick=()=>setLang("ta");$("#pEn").onclick=()=>setLang("en");
-function setTheme(th){ theme=th; document.documentElement.setAttribute("data-theme",th); document.querySelector('meta[name="theme-color"]').content=th==="dark"?"#16120f":"#f5ede3"; persist(); renderProfile(); }
-$("#pDark").onclick=()=>setTheme("dark");$("#pLight").onclick=()=>setTheme("light");
-$("#pLogout").onclick=()=>toast(T[lang].logout); $("#pSaved").onclick=()=>go("saved");
-$("#searchBtn").onclick=()=>{filter="all";go("paper");}; $("#goProfile").onclick=()=>go("profile");
-$("#startFlow").onclick=()=>{filter="all";openPlayer(0);}; $("#orbitPlayAll").onclick=()=>{filter="all";openPlayer(0);}; $("#audioPlayAll").onclick=()=>openPlayer(null);
+function startLine(){
+  lineT=0; const l=script[li]; if(!l) return endStory();
+  speakLine(l,()=>{ if(playing&&!beating) nextLine() });
+  paintLine();
+}
+function nextLine(){ hush(); li++; if(li>=script.length) return endStory(); startLine(); }
 
-/* router */
-function renderAll(){ renderHome();renderPaper();renderAudio();renderSaved();renderProfile(); if(playerOpen())renderPlayer(false); }
-function go(r){ location.hash=r; }
-function applyRoute(){ const r=(location.hash||"#home").slice(1); route=["home","paper","audio","saved","profile"].includes(r)?r:"home";
-  $$(".view").forEach(v=>v.classList.add("hidden")); $("#v-"+route).classList.remove("hidden");
-  $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.route===route));
-  if(route==="audio")renderAudio();if(route==="saved")renderSaved();if(route==="profile")renderProfile();if(route==="paper")renderPaper();
-  $("#v-"+route).scrollTop=0; }
-$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.route)); addEventListener("hashchange",applyRoute);
+function loadStory(keepPlaying){
+  const st=curStory(); if(!st) return;
+  script=buildScript(st,curDepth()); li=0; lineT=0;
+  paintStage();
+  if(playing&&keepPlaying!==false) startLine(); else paintLine();
+}
+
+function endStory(){
+  hush(); heard.add(curId()); lastEnded=curId();
+  if(!playing){ paintStage(); return }
+  beating=true; beatT=0; paintStage();
+}
+function afterBeat(){
+  beating=false;
+  if(pending.length){ const id=pending.shift(); deepOnce=true;
+    pos=Math.max(0,flow.indexOf(id)); if(pos<0)pos=0; }
+  else if(deepOnce){ deepOnce=false; advance(); }
+  else advance();
+  loadStory();
+  renderRows();
+}
+function advance(){
+  if(pos+1<flow.length) pos++;
+  else { pos=0; pause(); toast(t("end")); }
+}
+
+function play(){
+  if(playing) return;
+  playing=true; if(!script.length) loadStory(false);
+
+  startLine(); paintStage(); loop();
+}
+function pause(){ playing=false; hush(); cancelAnimationFrame(raf); raf=null; paintStage() }
+const toggle=()=>playing?pause():play();
+
+function loop(ts){
+  if(!playing) return;
+  if(!ts){ prev=0; raf=requestAnimationFrame(loop); return }
+  const dt=prev?Math.min(.25,(ts-prev)/1000):0; prev=ts;
+  if(beating){ beatT+=dt; if(beatT>=BEAT) afterBeat(); }
+  else{
+    lineT+=dt*(usingSpeech?1:speed);
+    const l=script[li];
+    if(l&&!usingSpeech&&lineT>=l.dur) nextLine();
+    else if(l&&usingSpeech&&lineT>l.dur*2.6) nextLine();  // speech never reported back
+  }
+  paintTick();
+  raf=requestAnimationFrame(loop);
+}
+
+/* progress helpers */
+function playedIn(){ let s=0; for(let i=0;i<li;i++) s+=script[i].dur;
+  return Math.min(s+lineT, totalIn()); }
+function totalIn(){ return script.reduce((a,l)=>a+l.dur,0)||1 }
+function leftTotal(){
+  let s=totalIn()-playedIn();
+  for(let i=pos+1;i<flow.length;i++) s+=storyDur(STORIES[flow[i]],depth);
+  pending.forEach(id=>s+=storyDur(STORIES[id],2));
+  return s;
+}
+function seekBy(sec){
+  let target=playedIn()+sec;
+  if(target<0){ if(pos>0){pos--;deepOnce=false;loadStory()} else {li=0;lineT=0;if(playing)startLine()} return }
+  if(target>=totalIn()){ endStory(); return }
+  let acc=0,i=0; while(i<script.length&&acc+script[i].dur<=target){acc+=script[i].dur;i++}
+  li=Math.min(i,script.length-1); lineT=target-acc;
+  if(playing) startLine(); else paintLine();
+}
+
+/* ── painting ──────────────────────────────────────────────── */
+const stage=$("#stage"), waveEl=$("#wave");
+let bars=[];
+function buildWave(){
+  waveEl.innerHTML=""; bars=[];
+  const n=Math.max(26,Math.min(64,Math.floor(waveEl.clientWidth/6)));
+  let x=7919;
+  for(let i=0;i<n;i++){
+    x=(x*9301+49297)%233280; const r=x/233280;
+    const env=.45+.55*Math.sin(Math.PI*i/n);
+    const b=document.createElement("b");
+    b.style.height=Math.round((10+r*42)*env)+"px";
+    b.style.animationDelay=(r*1.1).toFixed(2)+"s";
+    b.style.animationDuration=(.75+r*.7).toFixed(2)+"s";
+    waveEl.appendChild(b); bars.push(b);
+  }
+}
+
+function paintStage(){
+  const st=curStory(); if(!st) return;
+  stage.dataset.cat=st.cat;
+  $("#ambImg").src="illustrations/"+st.art+".svg";
+
+  if(beating){
+    const nx=pending.length?STORIES[pending[0]]:STORIES[flow[(pos+1)%flow.length]];
+    $("#kCat").textContent=t("next");
+    $("#kPos").textContent=pending.length?t("deeper"):CATS[nx.cat][lang];
+    $("#head").textContent=nx.h[lang];
+    $("#sub").textContent=""; $("#srcName").textContent=nx.src; $("#srcTime").textContent="";
+    $("#deeperBtn").classList.add("pulse");
+  }else{
+    $("#deeperBtn").classList.remove("pulse");
+    $("#kCat").textContent=CATS[st.cat][lang]+(deepOnce?" · "+t("deep"):"");
+    $("#kPos").textContent=(pos+1)+" "+t("of")+" "+flow.length;
+    $("#head").textContent=st.h[lang];
+    $("#sub").textContent=st.s[lang];
+    $("#srcName").textContent=st.src; $("#srcTime").textContent=st.time[lang];
+  }
+  stage.classList.toggle("playing",playing);
+  waveEl.classList.toggle("on",playing&&!beating);
+  $("#playIcon").innerHTML=playing?'<rect x="6" y="5" width="4.4" height="14" rx="1.4"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.4"/>':'<path d="M8 5v14l11-7z"/>';
+  $("#dPlayIcon").innerHTML=$("#playIcon").innerHTML;
+  $("#jumpPP").innerHTML=$("#playIcon").innerHTML;
+  $("#playBtn").setAttribute("aria-label",playing?t("pause"):t("play"));
+  $("#dPlayL").textContent=playing?t("pause"):t("play");
+  $("#saveLbl").textContent=saved.has(curId())?t("saved"):t("save");
+  $("#saveBtn").classList.toggle("on",saved.has(curId()));
+  const n=$("#deeperN"); n.hidden=!pending.length; n.textContent=pending.length;
+  $("#dDeepN").textContent=pending.length||"";
+  $("#dCat").textContent=CATS[st.cat][lang];
+  $("#dHead").textContent=st.h[lang];
+  $("#jumpT").textContent=st.h[lang];
+  paintProg(); paintTick(); renderTranscript(); paintLine();
+}
+
+function paintProg(){
+  const p=$("#prog");
+  if(p.children.length!==flow.length){
+    p.innerHTML="";
+    flow.forEach((id,i)=>{ const b=document.createElement("i");
+      b.setAttribute("role","button"); b.tabIndex=0;
+      b.setAttribute("aria-label",STORIES[id].h[lang]);
+      b.onclick=()=>jumpTo(i);
+      b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();jumpTo(i)}};
+      p.appendChild(b); });
+  }
+  [...p.children].forEach((b,i)=>{
+    b.classList.toggle("cur",i===pos);
+    b.classList.toggle("done",i<pos||heard.has(flow[i]));
+  });
+}
+function paintTick(){
+  const f=Math.min(1,playedIn()/totalIn());
+  const c=$("#prog").children[pos]; if(c) c.style.setProperty("--f",f.toFixed(3));
+  $("#dFill").style.setProperty("--f",f.toFixed(3));
+  $("#mLeft").textContent=fmt(leftTotal())+" "+t("left");
+  $("#dMeta").textContent=(pos+1)+" "+t("of")+" "+flow.length+" · "+fmt(leftTotal())+" "+t("left");
+  const lit=Math.round(bars.length*f);
+  bars.forEach((b,i)=>b.classList.toggle("lit",i<lit));
+  const l=script[li];
+  waveEl.classList.toggle("voice-q",!!l&&l.role==="q");
+}
+function paintLine(){
+  paintTick();
+  const ll=$("#liveLine"), l=script[li];
+  $("#head").classList.toggle("reading",!!(playing&&!beating&&l&&l.role==="h"));
+  if(playing&&!beating&&l&&l.role!=="h"){
+    if(ll.dataset.k!==String(li)+":"+pos){
+      ll.dataset.k=String(li)+":"+pos; ll.classList.remove("in");
+      ll.textContent=l.text; ll.classList.toggle("q",l.role==="q");
+      requestAnimationFrame(()=>requestAnimationFrame(()=>ll.classList.add("in")));
+    }
+    $("#sub").hidden=true;
+  }else{ ll.classList.remove("in"); ll.dataset.k=""; ll.textContent="";
+         $("#sub").hidden=!(!playing||beating) }
+  const body=$("#trBody"); if(!body.children.length) return;
+  [...body.children].forEach((p,i)=>{
+    p.classList.toggle("cur",i===li); p.classList.toggle("past",i<li);
+  });
+  const cur=body.children[li];
+  if(cur&&$("#tr").classList.contains("show"))
+    cur.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function renderTranscript(){
+  const body=$("#trBody"); body.innerHTML="";
+  script.forEach((l,i)=>{ const p=document.createElement("p");
+    p.textContent=l.text; p.className=(l.role==="q"?"q ":"")+(i===li?"cur":i<li?"past":"");
+    body.appendChild(p); });
+}
+function paintSilent(){
+  const n=$("#silentNote"); n.hidden=speechOK; $("#silentTxt").textContent=speechOK?"":t("noVoice");
+}
+function renderDepth(){
+  const tot=d=>flow.reduce((a,i)=>a+storyDur(STORIES[i],d),0);
+  ["#d0","#d1","#d2"].forEach((s,d)=>$(s).textContent=fmtMin(tot(d)));
+  $$("#depth button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.d===depth)));
+  $$("#depth button").forEach((b,i)=>{
+    b.childNodes[0].nodeValue=[t("brief"),t("standard"),t("deep")][i];
+  });
+}
+
+/* ── paper ─────────────────────────────────────────────────── */
+function row(id,i,showIdx){
+  const st=STORIES[id], li_=document.createElement("li");
+  li_.className="row"+(heard.has(id)?" played":"")+(id===curId()?" now":"");
+  li_.dataset.cat=st.cat;
+  const live=(id===curId()&&playing)?'<span class="live"><i></i><i></i><i></i></span>':"";
+  li_.innerHTML=
+   `<span class="idx">${showIdx?String(i+1).padStart(2,"0"):"·"}</span>
+    <button class="txt">
+      <span class="cat">${CATS[st.cat][lang]}${live}<em>${fmt(storyDur(st,depth))}</em></span>
+      <h3>${st.h[lang]}</h3>
+    </button>
+    <button class="plus" aria-label="${t("deeper")}">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
+  li_.querySelector(".txt").onclick=()=>{ const k=flow.indexOf(id);
+    if(k>=0) jumpTo(k); else { filter="all"; buildFlow(); jumpTo(flow.indexOf(id)) }
+    stage.scrollIntoView({behavior:"smooth"}); };
+  li_.querySelector(".plus").onclick=()=>queueDeeper(id);
+  return li_;
+}
+function renderRows(){
+  const r=$("#rows"); r.innerHTML="";
+  flow.forEach((id,i)=>r.appendChild(row(id,i,true)));
+  $("#pCount").textContent=flow.length+" · "+fmtMin(flow.reduce((a,i)=>a+storyDur(STORIES[i],depth),0));
+  const d=$("#deepRows"); d.innerHTML="";
+  pending.forEach((id,i)=>d.appendChild(row(id,i,false)));
+  $("#deepEmpty").textContent=pending.length?"":t("noQueue");
+  const s=$("#savedRows"); s.innerHTML="";
+  [...saved].forEach((id,i)=>s.appendChild(row(id,i,false)));
+  $("#savedEmpty").textContent=saved.size?"":t("noSaved");
+}
+function renderFilters(){
+  const f=$("#filters"); f.innerHTML="";
+  const cats=["all",...new Set(STORIES.map(s=>s.cat))];
+  cats.forEach(c=>{ const b=document.createElement("button");
+    b.className="fchip"; b.textContent=c==="all"?t("all"):CATS[c][lang];
+    b.setAttribute("aria-pressed",String(filter===c));
+    b.onclick=()=>{ filter=c; pos=0; buildFlow(); loadStory(); renderAll() };
+    f.appendChild(b); });
+}
+function renderAll(){
+  document.documentElement.lang=lang;
+  $("#langBtn").textContent=lang==="ta"?"EN":"தமிழ்";
+  $("#deeperLbl").textContent=t("deeper"); $("#muteLbl").textContent=t("less");
+  $("#shareLbl").textContent=t("share"); $("#speedLbl").textContent=speed+"×";
+  $("#mSpeed").textContent=speed+"×";
+  $("#pTitle").textContent=t("coming"); $("#pSub").textContent=t("comingSub");
+  $("#qTitle").textContent=t("queued"); $("#sTitle").textContent=t("savedT");
+  $("#trTitle").textContent=t("transcript"); $("#cueLbl").textContent=t("today");
+  $("#jumpK").textContent=t("nowPlaying"); $("#dLbl").textContent=t("driving");
+  $("#dPrevL").textContent=t("prev"); $("#dNextL").textContent=t("nextB");
+  $("#dDeepL").textContent=t("deeper");
+  $("#foot").innerHTML=lang==="ta"
+    ? 'KURAL — தமிழ்நாடு செய்திகள், ஒரே தொடர் ஒலிப்பதிவாக. வடிவமைப்பு <a href="https://doi.org/10.1145/3490099.3511147">NewsPod (IUI ’22)</a>, <a href="https://doi.org/10.1145/3290607.3312979">Tell Me More (CHI ’19)</a> ஆகிய ஆய்வுகளை அடிப்படையாகக் கொண்டது.'
+    : 'KURAL — Tamil Nadu news as one continuous flow. The design follows <a href="https://doi.org/10.1145/3490099.3511147">NewsPod (IUI ’22)</a>, <a href="https://doi.org/10.1145/3290607.3312979">Tell Me More (CHI ’19)</a> and the NHTSA glance limits for driving mode.';
+  paintSilent(); renderDepth(); renderFilters(); renderRows(); paintStage();
+}
+
+/* ── actions ───────────────────────────────────────────────── */
+function jumpTo(i){ if(i<0||i>=flow.length) return;
+  hush(); beating=false; deepOnce=false; pos=i; loadStory(); renderRows(); }
+function queueDeeper(id){
+  if(id==null) id=beating?lastEnded:curId();
+  if(pending.includes(id)) return toast(t("added"));
+  pending.push(id); toast(t("added")); paintStage(); renderRows();
+}
+let tTimer=null;
+function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show");
+  clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove("show"),3400) }
+
+/* ── wiring ────────────────────────────────────────────────── */
+$("#playBtn").onclick=toggle;  $("#dPlay").onclick=toggle;
+$("#prevBtn").onclick=()=>{ playedIn()>4?seekBy(-1e9):jumpTo(pos-1) };
+$("#nextBtn").onclick=()=>{ hush(); beating=false; deepOnce=false;
+  heard.add(curId()); if(pos+1<flow.length)jumpTo(pos+1); else jumpTo(0) };
+$("#dPrev").onclick=$("#prevBtn").onclick;  $("#dNext").onclick=$("#nextBtn").onclick;
+$("#b15").onclick=()=>seekBy(-15);  $("#f15").onclick=()=>seekBy(15);
+$("#deeperBtn").onclick=()=>queueDeeper();  $("#dDeep").onclick=()=>queueDeeper();
+
+$("#saveBtn").onclick=()=>{ const id=curId();
+  saved.has(id)?saved.delete(id):saved.add(id); persist(); paintStage(); renderRows() };
+$("#muteTopic").onclick=()=>{ const c=curStory().cat; muted.add(c); persist();
+  toast(t("muted")); buildFlow(); if(pos>=flow.length)pos=0; loadStory(); renderAll() };
+$("#speedBtn").onclick=()=>{ const S=[1,1.25,1.5,1.75,.75];
+  speed=S[(S.indexOf(speed)+1)%S.length]; persist();
+  $("#speedLbl").textContent=speed+"×"; $("#mSpeed").textContent=speed+"×";
+  if(playing&&usingSpeech) startLine() };
+$("#shareBtn").onclick=async()=>{ const st=curStory();
+  const d={title:"KURAL",text:st.h[lang],url:location.href};
+  try{ if(navigator.share) await navigator.share(d);
+    else { await navigator.clipboard.writeText(st.h[lang]+" — "+location.href); toast(t("copied")) } }
+  catch(e){}
+};
+$("#langBtn").onclick=()=>{ lang=lang==="ta"?"en":"ta"; persist(); pickVoices();
+  const wasPlaying=playing; hush(); script=buildScript(curStory(),curDepth());
+  li=Math.min(li,script.length-1); renderAll(); if(wasPlaying) startLine() };
+
+$$("#depth button").forEach(b=>b.onclick=()=>{
+  depth=+b.dataset.d; deepOnce=false; persist();
+  const wasPlaying=playing, frac=playedIn()/totalIn();
+  script=buildScript(curStory(),depth);
+  li=Math.min(Math.floor(frac*script.length),script.length-1); lineT=0;
+  renderDepth(); renderRows(); paintStage(); if(wasPlaying) startLine() });
+
+/* transcript */
+const trEl=$("#tr");
+function openTr(o){ trEl.hidden=!o; requestAnimationFrame(()=>trEl.classList.toggle("show",o));
+  $("#trBtn").setAttribute("aria-expanded",String(o)); if(o){renderTranscript();paintLine()} }
+$("#trBtn").onclick=()=>openTr(!trEl.classList.contains("show"));
+$("#trClose").onclick=()=>{ trEl.classList.remove("show"); setTimeout(()=>trEl.hidden=true,400);
+  $("#trBtn").setAttribute("aria-expanded","false") };
+
+/* driving mode */
+const dEl=$("#drive");
+function openDrive(o){ dEl.hidden=!o; dEl.classList.toggle("show",o);
+  dEl.dataset.cat=curStory().cat; document.body.style.overflow=o?"hidden":"";
+  if(o){ paintStage(); if(!playing) play() } }
+$("#driveBtn").onclick=()=>openDrive(true);
+$("#dClose").onclick=()=>openDrive(false);
+
+/* jump pill */
+const jump=$("#jump");
+new IntersectionObserver(([e])=>jump.classList.toggle("show",!e.isIntersecting&&playing||(!e.isIntersecting&&heard.size>0)),
+  {threshold:.12}).observe(stage);
+jump.onclick=e=>{ if(e.target.closest("#jumpPP")){toggle();return}
+  stage.scrollIntoView({behavior:"smooth"}) };
+$("#jumpPP").onclick=e=>{e.stopPropagation();toggle()};
 
 /* keyboard */
 addEventListener("keydown",e=>{
-  if($("#reader").classList.contains("show")){ if(e.key==="Escape")$("#reader").classList.remove("show"); return; }
-  if($("#queueSheet").classList.contains("show")){ if(e.key==="Escape")closeSheet(); return; }
-  if(playerOpen()){ if(e.key==="Escape"){$("#player").classList.remove("show");return;}
-    if(e.key===" "){e.preventDefault();playing?pauseTrack():playTrack(flow[fi]);}
-    if(e.key==="ArrowRight")$("#fwd15").click(); if(e.key==="ArrowLeft")$("#back15").click();
-    if(e.key==="ArrowDown"){e.preventDefault();$("#pnext").click();} if(e.key==="ArrowUp"){e.preventDefault();$("#pprev").click();} }
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k=e.key;
+  if(k===" "){e.preventDefault();toggle()}
+  else if(k==="ArrowLeft"){e.preventDefault();seekBy(-15)}
+  else if(k==="ArrowRight"){e.preventDefault();seekBy(15)}
+  else if(k==="ArrowUp"){e.preventDefault();jumpTo(pos-1)}
+  else if(k==="ArrowDown"){e.preventDefault();jumpTo(pos+1)}
+  else if(k==="t"||k==="T"){openTr(!trEl.classList.contains("show"))}
+  else if(k==="d"||k==="D"){openDrive(!dEl.classList.contains("show"))}
+  else if(k==="Escape"){ if(dEl.classList.contains("show"))openDrive(false);
+    else if(trEl.classList.contains("show"))$("#trClose").click() }
 });
-/* swipe */
-(function(){ const st=$("#player"); let y=0,x=0,tt=0;
-  st.addEventListener("touchstart",e=>{y=e.touches[0].clientY;x=e.touches[0].clientX;tt=Date.now();},{passive:true});
-  st.addEventListener("touchend",e=>{ const dy=e.changedTouches[0].clientY-y,dx=e.changedTouches[0].clientX-x; if(Date.now()-tt>700)return;
-    if(e.target.closest(".scrub")||e.target.closest(".transcript")||e.target.closest(".steer"))return;
-    if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)){dy<0?$("#pnext").click():$("#pprev").click();} },{passive:true}); })();
 
-const kf=document.createElement("style"); kf.textContent="@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"; document.head.appendChild(kf);
+/* media keys */
+if("mediaSession"in navigator){
+  const ms=navigator.mediaSession;
+  ms.setActionHandler("play",play); ms.setActionHandler("pause",pause);
+  ms.setActionHandler("previoustrack",()=>jumpTo(pos-1));
+  ms.setActionHandler("nexttrack",()=>$("#nextBtn").onclick());
+}
 
-/* boot */
-document.documentElement.setAttribute("data-theme",theme); document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#16120f":"#f5ede3";
-setLang(lang); applyRoute();
+addEventListener("resize",()=>{buildWave();paintTick()});
+addEventListener("beforeunload",hush);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&usingSpeech){/* keep going */} });
+
+/* ── go ────────────────────────────────────────────────────── */
+document.documentElement.style.setProperty("--wavemask",
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cg fill='%23000'%3E%3Crect y='4' width='2.4' height='4' rx='1.2'/%3E%3Crect x='4.3' y='1' width='2.4' height='10' rx='1.2'/%3E%3Crect x='8.6' y='2.6' width='2.4' height='6.8' rx='1.2'/%3E%3Crect x='12.9' y='4.8' width='2.4' height='2.4' rx='1.2'/%3E%3C/g%3E%3C/svg%3E\")");
+buildFlow(); buildWave(); loadStory(false); renderAll();
 </script>
 </body>
 </html>
