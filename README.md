@@ -29,11 +29,17 @@ not from taste. The short version:
 
 - **No sign-in wall.** A demo login between a listener and a 30-second bulletin is the
   single most expensive piece of friction in the product. Play works immediately.
-- **Five tabs → two states.** The player is the screen. Tapping "Today's stories"
-  sends it down and brings the day up over it as a sheet, with the player docked as a
-  bar at the bottom; picking a story plays it there without closing the list, and
-  tapping the docked bar takes the player back to full screen. Nothing scrolls past
-  the player, and there is no bottom tab bar or "Your Library" block of empty playlists.
+- **Five tabs → one layout per pointer.** On a phone the player is the screen:
+  tapping "Today's stories" sends it down and brings the day up over it as a
+  sheet, with the player docked as a bar at the bottom; picking a story plays it
+  there without closing the list, and tapping the docked bar takes the player
+  back to full screen. From 1000px the same markup re-lays out the way desktop
+  listening apps do — the day's list fills the window and the player is a bar
+  along the bottom: now playing on the left, transport over the waveform in the
+  middle, depth dial over the steering row on the right, and the segmented
+  progress of the whole day as a hairline across the top of the bar. Nothing
+  scrolls past the player either way, and there is no bottom tab bar or "Your
+  Library" block of empty playlists.
 - **The steering row is one fixed line**, never a strip that scrolls out of reach:
   the primary action keeps its words, Save and Less-of-this are icons, and playback
   speed and Share moved up beside the waveform where they belong.
@@ -79,7 +85,7 @@ Categories carry their own accent colour, set in `:root` as `--accent` per `data
 ## Keyboard
 
 `space` play/pause · `←` `→` ∓15s · `↑` `↓` previous / next story ·
-`T` transcript · `D` driving mode · `L` today's stories · `Esc` back
+`T` transcript (a side panel on desktop) · `D` driving mode · `L` today's stories (phone) · `Esc` back
 
 ## Credits
 
